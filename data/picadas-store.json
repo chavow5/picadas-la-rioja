@@ -1,0 +1,1914 @@
+{
+  "event": {
+    "name": "Fecha #1 — Campeonato Picadas La Rioja",
+    "date": "2026-12-04",
+    "location": "Picódromo La Rioja — Recta Principal",
+    "status": "en_vivo",
+    "announcement": "Autos Clase 4",
+    "adminPin": "",
+    "liveCategoryId": "autos-clase-4"
+  },
+  "categories": [
+    {
+      "id": "motos-clase-4",
+      "name": "Clase 4",
+      "discipline": "motos",
+      "order": 1,
+      "active": true,
+      "minTime": 12
+    },
+    {
+      "id": "motos-clase-5",
+      "name": "Clase 5",
+      "discipline": "motos",
+      "order": 2,
+      "active": true,
+      "minTime": 11
+    },
+    {
+      "id": "motos-clase-6",
+      "name": "Clase 6",
+      "discipline": "motos",
+      "order": 3,
+      "active": true,
+      "minTime": 10
+    },
+    {
+      "id": "motos-clase-7",
+      "name": "Clase 7",
+      "discipline": "motos",
+      "order": 4,
+      "active": true,
+      "minTime": 9
+    },
+    {
+      "id": "motos-110-libre",
+      "name": "110 Libre",
+      "discipline": "motos",
+      "order": 5,
+      "active": true,
+      "minTime": null
+    },
+    {
+      "id": "motos-libre-2t",
+      "name": "Libre de 2T",
+      "discipline": "motos",
+      "order": 6,
+      "active": true,
+      "minTime": null
+    },
+    {
+      "id": "motos-libre-4t",
+      "name": "Libre de 4T",
+      "discipline": "motos",
+      "order": 7,
+      "active": true,
+      "minTime": null
+    },
+    {
+      "id": "autos-clase-3",
+      "name": "Clase 3",
+      "discipline": "autos",
+      "order": 1,
+      "active": true,
+      "minTime": 12
+    },
+    {
+      "id": "autos-clase-4",
+      "name": "Clase 4",
+      "discipline": "autos",
+      "order": 2,
+      "active": true,
+      "minTime": 11
+    },
+    {
+      "id": "autos-clase-5",
+      "name": "Clase 5",
+      "discipline": "autos",
+      "order": 3,
+      "active": true,
+      "minTime": 10
+    },
+    {
+      "id": "autos-clase-6",
+      "name": "Clase 6",
+      "discipline": "autos",
+      "order": 4,
+      "active": true,
+      "minTime": 9
+    },
+    {
+      "id": "autos-clase-7",
+      "name": "Clase 7",
+      "discipline": "autos",
+      "order": 5,
+      "active": true,
+      "minTime": 8.5
+    },
+    {
+      "id": "autos-clase-8",
+      "name": "Clase 8",
+      "discipline": "autos",
+      "order": 6,
+      "active": true,
+      "minTime": 8
+    },
+    {
+      "id": "autos-libre",
+      "name": "Libre",
+      "discipline": "autos",
+      "order": 7,
+      "active": true,
+      "minTime": null
+    }
+  ],
+  "pilots": [
+    {
+      "id": "p-motos-clase-4-1",
+      "number": "04",
+      "name": "Tomás Ávila",
+      "vehicle": "Honda CG Titan 150",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-2",
+      "number": "11",
+      "name": "Gastón Herrera",
+      "vehicle": "Yamaha YBR 125",
+      "city": "Catamarca",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-3",
+      "number": "19",
+      "name": "Santiago Romero",
+      "vehicle": "Honda XR 150L",
+      "city": "Chilecito",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-4",
+      "number": "26",
+      "name": "Nicolás Ortiz",
+      "vehicle": "Bajaj Rouser NS160",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-5",
+      "number": "38",
+      "name": "Luciano Casas",
+      "vehicle": "Honda CG New Titan 150",
+      "city": "Aimogasta",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-6",
+      "number": "44",
+      "name": "Agustín Molina",
+      "vehicle": "Yamaha FZ 16",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-7",
+      "number": "52",
+      "name": "Emanuel Zárate",
+      "vehicle": "Motomel S2 150 Prep.",
+      "city": "Chamical",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": false,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-4-8",
+      "number": "77",
+      "name": "Ignacio Corzo",
+      "vehicle": "Honda GLH 150",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-4",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-1",
+      "number": "05",
+      "name": "Joaquín Rearte",
+      "vehicle": "Honda Twister 250",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-2",
+      "number": "16",
+      "name": "Facundo Chumbita",
+      "vehicle": "Bajaj Rouser NS200",
+      "city": "Chilecito",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-3",
+      "number": "29",
+      "name": "Braian Oliva",
+      "vehicle": "Honda Tornado 250",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-4",
+      "number": "41",
+      "name": "Damián Fuentes",
+      "vehicle": "Yamaha XTZ 250",
+      "city": "San Juan",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-5",
+      "number": "58",
+      "name": "Ramiro Gallardo",
+      "vehicle": "Honda CBX 250 Prep.",
+      "city": "Catamarca",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-6",
+      "number": "63",
+      "name": "Alexis Peralta",
+      "vehicle": "CG Titan 190cc Kit",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-5-7",
+      "number": "84",
+      "name": "Mauro Villafañe",
+      "vehicle": "Benelli TNT 25",
+      "city": "Chepes",
+      "categoryId": "motos-clase-5",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-1",
+      "number": "08",
+      "name": "Hernán Brizuela",
+      "vehicle": "Honda Tornado 293cc",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-2",
+      "number": "21",
+      "name": "César Agüero",
+      "vehicle": "Yamaha MT-03",
+      "city": "Catamarca",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-3",
+      "number": "34",
+      "name": "Esteban Narváez",
+      "vehicle": "KTM Duke 390",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-4",
+      "number": "47",
+      "name": "Lautaro Gaitán",
+      "vehicle": "Honda Twister 300 Prep.",
+      "city": "Chilecito",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-5",
+      "number": "66",
+      "name": "Bruno Ocampo",
+      "vehicle": "Kawasaki Ninja 300",
+      "city": "San Juan",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-6-6",
+      "number": "91",
+      "name": "Marcos Luján",
+      "vehicle": "Bajaj Dominar 400",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-6",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-7-1",
+      "number": "12",
+      "name": "Rodrigo Salzwedel",
+      "vehicle": "Kawasaki Z400",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-7",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-7-2",
+      "number": "28",
+      "name": "Patricio Bustos",
+      "vehicle": "Yamaha R3 Racing",
+      "city": "Córdoba",
+      "categoryId": "motos-clase-7",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-7-3",
+      "number": "50",
+      "name": "Iván Alcaraz",
+      "vehicle": "KTM RC 390",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-clase-7",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-clase-7-4",
+      "number": "73",
+      "name": "Claudio Robledo",
+      "vehicle": "Honda CB 500F",
+      "city": "Catamarca",
+      "categoryId": "motos-clase-7",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-1",
+      "number": "07",
+      "name": "Lucas Ferreyra",
+      "vehicle": "Honda Wave 110 Metanol",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-2",
+      "number": "14",
+      "name": "Matías Bazán",
+      "vehicle": "Honda Biz 110 Libre",
+      "city": "Chilecito",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-3",
+      "number": "23",
+      "name": "Franco Quintero",
+      "vehicle": "Gilera Smash 110 Drag",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-4",
+      "number": "31",
+      "name": "Enzo Nieto",
+      "vehicle": "Honda Wave 110 Racing",
+      "city": "Aimogasta",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-5",
+      "number": "39",
+      "name": "Nahuel Páez",
+      "vehicle": "Yamaha Crypton 110 Prep.",
+      "city": "Chamical",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-6",
+      "number": "45",
+      "name": "Kevin Morales",
+      "vehicle": "Honda Wave S 110",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-7",
+      "number": "55",
+      "name": "Thiago Reynoso",
+      "vehicle": "Honda Biz 125/110 Libre",
+      "city": "Catamarca",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-8",
+      "number": "60",
+      "name": "Alan Sarmiento",
+      "vehicle": "Corven Energy 110 Drag",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-9",
+      "number": "68",
+      "name": "Joel Barrionuevo",
+      "vehicle": "Honda Wave NF 110",
+      "city": "Chilecito",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-10",
+      "number": "74",
+      "name": "Bautista Córdoba",
+      "vehicle": "Yamaha Crypton T110",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-11",
+      "number": "82",
+      "name": "Elías Romero",
+      "vehicle": "Gilera Smash 110 Metanol",
+      "city": "San Juan",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-12",
+      "number": "89",
+      "name": "Axel Santander",
+      "vehicle": "Honda Wave 110 Leva",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-13",
+      "number": "93",
+      "name": "Gael Mercado",
+      "vehicle": "Motomel Blitz 110 Libre",
+      "city": "Villa Unión",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": false,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-110-libre-14",
+      "number": "97",
+      "name": "Valentín Tello",
+      "vehicle": "Honda Biz 110 Full",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-110-libre",
+      "discipline": "motos",
+      "checkedIn": false,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-1",
+      "number": "02",
+      "name": "Adrián Carpio",
+      "vehicle": "Yamaha Banshee 350 2T",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-2",
+      "number": "15",
+      "name": "Fabián Montivero",
+      "vehicle": "Suzuki AX100 Metanol 2T",
+      "city": "Chilecito",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-3",
+      "number": "24",
+      "name": "Darío Leiva",
+      "vehicle": "Yamaha RX 115 2T Prep.",
+      "city": "Catamarca",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-4",
+      "number": "37",
+      "name": "Sergio Tapia",
+      "vehicle": "Kawasaki KDX 200 2T",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-5",
+      "number": "61",
+      "name": "Oscar Pizarro",
+      "vehicle": "Honda CR 125 2T Drag",
+      "city": "San Juan",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-2t-6",
+      "number": "88",
+      "name": "Walter Juárez",
+      "vehicle": "Yamaha RD 135 2T",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-libre-2t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-4t-1",
+      "number": "09",
+      "name": "Emiliano Barros",
+      "vehicle": "Honda Tornado 350 Metanol",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-libre-4t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-4t-2",
+      "number": "22",
+      "name": "Gabriel Ruarte",
+      "vehicle": "Yamaha YZF 450 Drag",
+      "city": "Córdoba",
+      "categoryId": "motos-libre-4t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-4t-3",
+      "number": "46",
+      "name": "Juan Cruz Vega",
+      "vehicle": "Kawasaki KX 450F",
+      "city": "La Rioja Capital",
+      "categoryId": "motos-libre-4t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-4t-4",
+      "number": "71",
+      "name": "Leonardo Castro",
+      "vehicle": "Honda CRF 450R",
+      "city": "San Juan",
+      "categoryId": "motos-libre-4t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-motos-libre-4t-5",
+      "number": "95",
+      "name": "Diego Escudero",
+      "vehicle": "Suzuki RM-Z 450",
+      "city": "Catamarca",
+      "categoryId": "motos-libre-4t",
+      "discipline": "motos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-1",
+      "number": "06",
+      "name": "Ariel Guzmán",
+      "vehicle": "Fiat 147 1.4 Estándar",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-2",
+      "number": "13",
+      "name": "Rubén Páez",
+      "vehicle": "VW Gol G2 1.6",
+      "city": "Chilecito",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-3",
+      "number": "20",
+      "name": "Mauricio Luna",
+      "vehicle": "Chevrolet Corsa 1.4",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-4",
+      "number": "32",
+      "name": "Héctor Molina",
+      "vehicle": "Renault Clio 1.6",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-5",
+      "number": "43",
+      "name": "Jonathan Silva",
+      "vehicle": "Fiat Uno Fire 1.3",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-6",
+      "number": "54",
+      "name": "Camilo Pereyra",
+      "vehicle": "Ford Ka 1.6 Zetec",
+      "city": "Aimogasta",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-7",
+      "number": "69",
+      "name": "Gustavo Díaz",
+      "vehicle": "Peugeot 206 1.4",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-3-8",
+      "number": "78",
+      "name": "Néstor Toledo",
+      "vehicle": "Fiat Palio 1.4",
+      "city": "Chamical",
+      "categoryId": "autos-clase-3",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-1",
+      "number": "03",
+      "name": "Maximiliano Díaz",
+      "vehicle": "Fiat 147 1.6 Aspirado",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-2",
+      "number": "18",
+      "name": "Federico Carrizo",
+      "vehicle": "VW Gol G1 1.8",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-3",
+      "number": "27",
+      "name": "Cristian Vera",
+      "vehicle": "Fiat Uno SCR 1.6",
+      "city": "Chilecito",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-4",
+      "number": "35",
+      "name": "Gonzalo Luna",
+      "vehicle": "Chevrolet Corsa 1.6 Leva",
+      "city": "San Juan",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-5",
+      "number": "48",
+      "name": "Pablo Mercado",
+      "vehicle": "Fiat 128 IAVA 1.6",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-6",
+      "number": "64",
+      "name": "Diego Soria",
+      "vehicle": "VW Gol Power 1.6",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-7",
+      "number": "81",
+      "name": "Ezequiel Torres",
+      "vehicle": "Peugeot 206 1.6 16v",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-8",
+      "number": "99",
+      "name": "Leandro Arias",
+      "vehicle": "Fiat Duna 1.6 Prep.",
+      "city": "Chamical",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-9",
+      "number": "104",
+      "name": "Marcos Villalba",
+      "vehicle": "Renault 11 1.6",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-10",
+      "number": "108",
+      "name": "Luciano Fuentes",
+      "vehicle": "VW Senda 1.8",
+      "city": "Chilecito",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-11",
+      "number": "115",
+      "name": "Nicolás Ceballos",
+      "vehicle": "Fiat Uno 1.6 Tipo",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-4-12",
+      "number": "122",
+      "name": "Germán Quiroga",
+      "vehicle": "Chevrolet Celta 1.4 Prep.",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-4",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-1",
+      "number": "10",
+      "name": "Fernando Álamo",
+      "vehicle": "Fiat 147 1.6 Leva + Carbu",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-2",
+      "number": "25",
+      "name": "Horacio Ibáñez",
+      "vehicle": "VW Gol G3 1.8 Aspirado",
+      "city": "San Juan",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-3",
+      "number": "40",
+      "name": "Mariano Peñaloza",
+      "vehicle": "Fiat 128 Europa 1.6",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-4",
+      "number": "51",
+      "name": "Sergio Alaniz",
+      "vehicle": "Chevrolet Corsa 1.6 8v Full",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-5",
+      "number": "67",
+      "name": "Lucas Moyano",
+      "vehicle": "Peugeot 205 GTI 1.9",
+      "city": "Chilecito",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-6",
+      "number": "79",
+      "name": "Javier Orellana",
+      "vehicle": "Fiat Uno 1.6 Programable",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-5-7",
+      "number": "90",
+      "name": "Carlos Romero",
+      "vehicle": "Ford Escort XR3 1.8",
+      "city": "Córdoba",
+      "categoryId": "autos-clase-5",
+      "discipline": "autos",
+      "checkedIn": false,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-1",
+      "number": "17",
+      "name": "Alejandro Moreno",
+      "vehicle": "Fiat 128 1.6 Cuerpos",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-2",
+      "number": "33",
+      "name": "Ricardo Oliva",
+      "vehicle": "VW Gol G1 2.0 Aspirado",
+      "city": "Córdoba",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-3",
+      "number": "49",
+      "name": "Daniel Zárate",
+      "vehicle": "Fiat 147 1.6 Metanol",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-4",
+      "number": "62",
+      "name": "Esteban Morales",
+      "vehicle": "Chevrolet Corsa 1.8 Full",
+      "city": "San Juan",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-5",
+      "number": "75",
+      "name": "Raúl Giménez",
+      "vehicle": "Fiat Uno 1.6 Inyección",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-6-6",
+      "number": "86",
+      "name": "Jorge Santillán",
+      "vehicle": "Peugeot 106 1.6 16v",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-6",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-7-1",
+      "number": "21",
+      "name": "Emanuel Roldán",
+      "vehicle": "VW Gol G1 1.8 Turbo Calle",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-7",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-7-2",
+      "number": "42",
+      "name": "Víctor Heredia",
+      "vehicle": "Fiat 147 1.6 Turbo",
+      "city": "San Juan",
+      "categoryId": "autos-clase-7",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-7-3",
+      "number": "59",
+      "name": "Andrés Salgado",
+      "vehicle": "Fiat Uno Turbo IE",
+      "city": "Córdoba",
+      "categoryId": "autos-clase-7",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-7-4",
+      "number": "83",
+      "name": "Miguel Ángel Paz",
+      "vehicle": "Chevrolet Corsa 1.6 Turbo",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-7",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-8-1",
+      "number": "30",
+      "name": "Roberto Nievas",
+      "vehicle": "Ford Falcon 221 Aspirado",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-clase-8",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-8-2",
+      "number": "57",
+      "name": "Pedro Bazán",
+      "vehicle": "Chevy 250 Leva + 3 Weber",
+      "city": "Catamarca",
+      "categoryId": "autos-clase-8",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-clase-8-3",
+      "number": "72",
+      "name": "Omar Lucero",
+      "vehicle": "VW Gol 2.0 16v Turbo",
+      "city": "San Juan",
+      "categoryId": "autos-clase-8",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-1",
+      "number": "101",
+      "name": "Martín Vega",
+      "vehicle": "Fiat 147 Turbo Metanol",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-2",
+      "number": "112",
+      "name": "Sebastián Gordillo",
+      "vehicle": "VW Gol G3 Turbo Forjado",
+      "city": "Córdoba",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-3",
+      "number": "120",
+      "name": "Julián Paredes",
+      "vehicle": "Chevy 250 Nitro Full",
+      "city": "San Juan",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-4",
+      "number": "133",
+      "name": "Rodrigo Flores",
+      "vehicle": "Fiat Uno Turbo 16v",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-5",
+      "number": "145",
+      "name": "David Navarro",
+      "vehicle": "Fiat 128 Drag 1.8T",
+      "city": "Catamarca",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-6",
+      "number": "158",
+      "name": "Franco Albornoz",
+      "vehicle": "VW Gol G1 2.0T Metanol",
+      "city": "Córdoba",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-7",
+      "number": "164",
+      "name": "Matías Echeverría",
+      "vehicle": "Ford Falcon 221 Turbo",
+      "city": "San Juan",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    },
+    {
+      "id": "p-autos-libre-8",
+      "number": "177",
+      "name": "Ignacio Cabrera",
+      "vehicle": "Fiat 600 Motor Audi 1.8T",
+      "city": "La Rioja Capital",
+      "categoryId": "autos-libre",
+      "discipline": "autos",
+      "checkedIn": true,
+      "createdAt": "2026-12-04T03:59:31.004Z"
+    }
+  ],
+  "brackets": {
+    "autos-clase-4": {
+      "categoryId": "autos-clase-4",
+      "size": 16,
+      "mode": "seeded",
+      "rounds": [
+        {
+          "index": 0,
+          "name": "Octavos de Final",
+          "matches": [
+            {
+              "id": "autos-clase-4-r0-m0",
+              "roundIndex": 0,
+              "matchIndex": 0,
+              "pilot1Id": "p-autos-clase-4-1",
+              "pilot2Id": null,
+              "winnerId": "p-autos-clase-4-1",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "autos-clase-4-r0-m1",
+              "roundIndex": 0,
+              "matchIndex": 1,
+              "pilot1Id": "p-autos-clase-4-8",
+              "pilot2Id": "p-autos-clase-4-9",
+              "winnerId": "p-autos-clase-4-8",
+              "time1": "11.12s",
+              "time2": "11.45s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:54:31.006Z"
+            },
+            {
+              "id": "autos-clase-4-r0-m2",
+              "roundIndex": 0,
+              "matchIndex": 2,
+              "pilot1Id": "p-autos-clase-4-4",
+              "pilot2Id": null,
+              "winnerId": "p-autos-clase-4-4",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "autos-clase-4-r0-m3",
+              "roundIndex": 0,
+              "matchIndex": 3,
+              "pilot1Id": "p-autos-clase-4-5",
+              "pilot2Id": "p-autos-clase-4-12",
+              "winnerId": "p-autos-clase-4-12",
+              "time1": "10.82s",
+              "time2": "11.24s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": true,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:58:31.006Z"
+            },
+            {
+              "id": "autos-clase-4-r0-m4",
+              "roundIndex": 0,
+              "matchIndex": 4,
+              "pilot1Id": "p-autos-clase-4-2",
+              "pilot2Id": null,
+              "winnerId": "p-autos-clase-4-2",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "autos-clase-4-r0-m5",
+              "roundIndex": 0,
+              "matchIndex": 5,
+              "pilot1Id": "p-autos-clase-4-7",
+              "pilot2Id": "p-autos-clase-4-10",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "live"
+            },
+            {
+              "id": "autos-clase-4-r0-m6",
+              "roundIndex": 0,
+              "matchIndex": 6,
+              "pilot1Id": "p-autos-clase-4-3",
+              "pilot2Id": null,
+              "winnerId": "p-autos-clase-4-3",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "autos-clase-4-r0-m7",
+              "roundIndex": 0,
+              "matchIndex": 7,
+              "pilot1Id": "p-autos-clase-4-6",
+              "pilot2Id": "p-autos-clase-4-11",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Cuartos de Final",
+          "matches": [
+            {
+              "id": "autos-clase-4-r1-m0",
+              "roundIndex": 1,
+              "matchIndex": 0,
+              "pilot1Id": "p-autos-clase-4-1",
+              "pilot2Id": "p-autos-clase-4-8",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false
+            },
+            {
+              "id": "autos-clase-4-r1-m1",
+              "roundIndex": 1,
+              "matchIndex": 1,
+              "pilot1Id": "p-autos-clase-4-4",
+              "pilot2Id": "p-autos-clase-4-12",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false
+            },
+            {
+              "id": "autos-clase-4-r1-m2",
+              "roundIndex": 1,
+              "matchIndex": 2,
+              "pilot1Id": "p-autos-clase-4-2",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "autos-clase-4-r1-m3",
+              "roundIndex": 1,
+              "matchIndex": 3,
+              "pilot1Id": "p-autos-clase-4-3",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Semifinales",
+          "matches": [
+            {
+              "id": "autos-clase-4-r2-m0",
+              "roundIndex": 2,
+              "matchIndex": 0,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "autos-clase-4-r2-m1",
+              "roundIndex": 2,
+              "matchIndex": 1,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Final",
+          "matches": [
+            {
+              "id": "autos-clase-4-r3-m0",
+              "roundIndex": 3,
+              "matchIndex": 0,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-04T03:59:31.005Z"
+    },
+    "autos-libre": {
+      "categoryId": "autos-libre",
+      "size": 8,
+      "mode": "seeded",
+      "rounds": [
+        {
+          "index": 0,
+          "name": "Cuartos de Final",
+          "matches": [
+            {
+              "id": "autos-libre-r0-m0",
+              "roundIndex": 0,
+              "matchIndex": 0,
+              "pilot1Id": "p-autos-libre-1",
+              "pilot2Id": "p-autos-libre-8",
+              "winnerId": "p-autos-libre-1",
+              "time1": "7.42s",
+              "time2": "7.88s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:37:31.006Z"
+            },
+            {
+              "id": "autos-libre-r0-m1",
+              "roundIndex": 0,
+              "matchIndex": 1,
+              "pilot1Id": "p-autos-libre-4",
+              "pilot2Id": "p-autos-libre-5",
+              "winnerId": "p-autos-libre-5",
+              "time1": "7.65s",
+              "time2": "7.51s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:34:31.006Z"
+            },
+            {
+              "id": "autos-libre-r0-m2",
+              "roundIndex": 0,
+              "matchIndex": 2,
+              "pilot1Id": "p-autos-libre-2",
+              "pilot2Id": "p-autos-libre-7",
+              "winnerId": "p-autos-libre-2",
+              "time1": "7.39s",
+              "time2": "7.72s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:31:31.006Z"
+            },
+            {
+              "id": "autos-libre-r0-m3",
+              "roundIndex": 0,
+              "matchIndex": 3,
+              "pilot1Id": "p-autos-libre-3",
+              "pilot2Id": "p-autos-libre-6",
+              "winnerId": "p-autos-libre-6",
+              "time1": "7.81s",
+              "time2": "7.48s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:28:31.006Z"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Semifinales",
+          "matches": [
+            {
+              "id": "autos-libre-r1-m0",
+              "roundIndex": 1,
+              "matchIndex": 0,
+              "pilot1Id": "p-autos-libre-1",
+              "pilot2Id": "p-autos-libre-5",
+              "winnerId": "p-autos-libre-1",
+              "time1": "7.31s",
+              "time2": "7.49s",
+              "isBye": false,
+              "status": "finished",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false,
+              "finishedAt": "2026-12-04T03:42:31.006Z"
+            },
+            {
+              "id": "autos-libre-r1-m1",
+              "roundIndex": 1,
+              "matchIndex": 1,
+              "pilot1Id": "p-autos-libre-2",
+              "pilot2Id": "p-autos-libre-6",
+              "winnerId": "p-autos-libre-2",
+              "time1": "7.36s",
+              "time2": "7.44s",
+              "isBye": false,
+              "status": "finished",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false,
+              "finishedAt": "2026-12-04T03:45:31.006Z"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Final",
+          "matches": [
+            {
+              "id": "autos-libre-r2-m0",
+              "roundIndex": 2,
+              "matchIndex": 0,
+              "pilot1Id": "p-autos-libre-1",
+              "pilot2Id": "p-autos-libre-2",
+              "winnerId": "p-autos-libre-1",
+              "time1": "7.18s",
+              "time2": "7.29s",
+              "isBye": false,
+              "status": "finished",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false,
+              "finishedAt": "2026-12-04T03:50:31.006Z"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-04T03:59:31.005Z"
+    },
+    "motos-110-libre": {
+      "categoryId": "motos-110-libre",
+      "size": 16,
+      "mode": "seeded",
+      "rounds": [
+        {
+          "index": 0,
+          "name": "Octavos de Final",
+          "matches": [
+            {
+              "id": "motos-110-libre-r0-m0",
+              "roundIndex": 0,
+              "matchIndex": 0,
+              "pilot1Id": "p-motos-110-libre-1",
+              "pilot2Id": null,
+              "winnerId": "p-motos-110-libre-1",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-110-libre-r0-m1",
+              "roundIndex": 0,
+              "matchIndex": 1,
+              "pilot1Id": "p-motos-110-libre-8",
+              "pilot2Id": "p-motos-110-libre-9",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r0-m2",
+              "roundIndex": 0,
+              "matchIndex": 2,
+              "pilot1Id": "p-motos-110-libre-4",
+              "pilot2Id": null,
+              "winnerId": "p-motos-110-libre-4",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-110-libre-r0-m3",
+              "roundIndex": 0,
+              "matchIndex": 3,
+              "pilot1Id": "p-motos-110-libre-5",
+              "pilot2Id": "p-motos-110-libre-12",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r0-m4",
+              "roundIndex": 0,
+              "matchIndex": 4,
+              "pilot1Id": "p-motos-110-libre-2",
+              "pilot2Id": null,
+              "winnerId": "p-motos-110-libre-2",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-110-libre-r0-m5",
+              "roundIndex": 0,
+              "matchIndex": 5,
+              "pilot1Id": "p-motos-110-libre-7",
+              "pilot2Id": "p-motos-110-libre-10",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r0-m6",
+              "roundIndex": 0,
+              "matchIndex": 6,
+              "pilot1Id": "p-motos-110-libre-3",
+              "pilot2Id": null,
+              "winnerId": "p-motos-110-libre-3",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-110-libre-r0-m7",
+              "roundIndex": 0,
+              "matchIndex": 7,
+              "pilot1Id": "p-motos-110-libre-6",
+              "pilot2Id": "p-motos-110-libre-11",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Cuartos de Final",
+          "matches": [
+            {
+              "id": "motos-110-libre-r1-m0",
+              "roundIndex": 1,
+              "matchIndex": 0,
+              "pilot1Id": "p-motos-110-libre-1",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r1-m1",
+              "roundIndex": 1,
+              "matchIndex": 1,
+              "pilot1Id": "p-motos-110-libre-4",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r1-m2",
+              "roundIndex": 1,
+              "matchIndex": 2,
+              "pilot1Id": "p-motos-110-libre-2",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r1-m3",
+              "roundIndex": 1,
+              "matchIndex": 3,
+              "pilot1Id": "p-motos-110-libre-3",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Semifinales",
+          "matches": [
+            {
+              "id": "motos-110-libre-r2-m0",
+              "roundIndex": 2,
+              "matchIndex": 0,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            },
+            {
+              "id": "motos-110-libre-r2-m1",
+              "roundIndex": 2,
+              "matchIndex": 1,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Final",
+          "matches": [
+            {
+              "id": "motos-110-libre-r3-m0",
+              "roundIndex": 3,
+              "matchIndex": 0,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-04T03:59:31.006Z"
+    },
+    "motos-libre-2t": {
+      "categoryId": "motos-libre-2t",
+      "size": 8,
+      "mode": "seeded",
+      "rounds": [
+        {
+          "index": 0,
+          "name": "Cuartos de Final",
+          "matches": [
+            {
+              "id": "motos-libre-2t-r0-m0",
+              "roundIndex": 0,
+              "matchIndex": 0,
+              "pilot1Id": "p-motos-libre-2t-1",
+              "pilot2Id": null,
+              "winnerId": "p-motos-libre-2t-1",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-libre-2t-r0-m1",
+              "roundIndex": 0,
+              "matchIndex": 1,
+              "pilot1Id": "p-motos-libre-2t-4",
+              "pilot2Id": "p-motos-libre-2t-5",
+              "winnerId": "p-motos-libre-2t-4",
+              "time1": "8.15s",
+              "time2": "8.48s",
+              "isBye": false,
+              "status": "finished",
+              "foul1": false,
+              "foul2": false,
+              "breakout1": false,
+              "breakout2": false,
+              "finishedAt": "2026-12-04T03:56:31.006Z"
+            },
+            {
+              "id": "motos-libre-2t-r0-m2",
+              "roundIndex": 0,
+              "matchIndex": 2,
+              "pilot1Id": "p-motos-libre-2t-2",
+              "pilot2Id": null,
+              "winnerId": "p-motos-libre-2t-2",
+              "time1": "",
+              "time2": "",
+              "isBye": true,
+              "status": "finished"
+            },
+            {
+              "id": "motos-libre-2t-r0-m3",
+              "roundIndex": 0,
+              "matchIndex": 3,
+              "pilot1Id": "p-motos-libre-2t-3",
+              "pilot2Id": "p-motos-libre-2t-6",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Semifinales",
+          "matches": [
+            {
+              "id": "motos-libre-2t-r1-m0",
+              "roundIndex": 1,
+              "matchIndex": 0,
+              "pilot1Id": "p-motos-libre-2t-1",
+              "pilot2Id": "p-motos-libre-2t-4",
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending",
+              "breakout1": false,
+              "breakout2": false,
+              "foul1": false,
+              "foul2": false
+            },
+            {
+              "id": "motos-libre-2t-r1-m1",
+              "roundIndex": 1,
+              "matchIndex": 1,
+              "pilot1Id": "p-motos-libre-2t-2",
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Final",
+          "matches": [
+            {
+              "id": "motos-libre-2t-r2-m0",
+              "roundIndex": 2,
+              "matchIndex": 0,
+              "pilot1Id": null,
+              "pilot2Id": null,
+              "winnerId": null,
+              "time1": "",
+              "time2": "",
+              "isBye": false,
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-04T03:59:31.006Z"
+    }
+  },
+  "updatedAt": "2026-12-04T03:59:31.004Z"
+}

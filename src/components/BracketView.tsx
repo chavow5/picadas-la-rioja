@@ -1,0 +1,788 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Trophy,
+  Radio,
+  Check,
+  Clock,
+  ArrowLeftRight,
+  RotateCcw,
+  Award,
+  CheckCircle2,
+  AlertTriangle,
+  Flag,
+} from "lucide-react";
+import type { Bracket, Category, Match, Pilot } from "@/types/racing";
+import {
+  evaluateMatchTimes,
+  getBracketPodium,
+  parseRaceTime,
+} from "@/lib/bracket-engine";
+import { PilotNumberBadge } from "@/components/PilotNumberBadge";
+
+interface SlotRef {
+  matchIndex: number;
+  lane: 1 | 2;
+}
+
+interface MatchDraft {
+  time1: string;
+  time2: string;
+  foul1: boolean;
+  foul2: boolean;
+}
+
+interface BracketViewProps {
+  bracket: Bracket;
+  category: Category;
+  pilotsById: Record<string, Pilot>;
+  mode: "public" | "admin";
+  tvMode?: boolean;
+  highlightPilotId?: string | null;
+  swapMode?: boolean;
+  onRecordResult?: (
+    matchId: string,
+    payload: {
+      time1: string;
+      time2: string;
+      foul1: boolean;
+      foul2: boolean;
+    }
+  ) => Promise<void>;
+  onClearResult?: (matchId: string) => Promise<void>;
+  onToggleLive?: (match: Match) => Promise<void>;
+  onSwapSlots?: (slotA: SlotRef, slotB: SlotRef) => Promise<void>;
+}
+
+export function BracketView({
+  bracket,
+  category,
+  pilotsById,
+  mode,
+  tvMode = false,
+  highlightPilotId = null,
+  swapMode = false,
+  onRecordResult,
+  onClearResult,
+  onToggleLive,
+  onSwapSlots,
+}: BracketViewProps) {
+  const [selectedSwapSlot, setSelectedSwapSlot] = useState<SlotRef | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, MatchDraft>>({});
+  const [editingFinishedIds, setEditingFinishedIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
+
+  const { championId, runnerUpId } = getBracketPodium(bracket);
+  const champion = championId ? pilotsById[championId] : null;
+  const runnerUp = runnerUpId ? pilotsById[runnerUpId] : null;
+
+  const hasTimeLimit =
+    typeof category.minTime === "number" && category.minTime > 0;
+  const cardWidth = tvMode
+    ? "w-[330px]"
+    : mode === "admin"
+      ? "w-[310px]"
+      : "w-[290px]";
+
+  function getDraft(match: Match): MatchDraft {
+    if (drafts[match.id]) return drafts[match.id];
+    return {
+      time1: (match.time1 ?? "").replace(/s$/i, ""),
+      time2: (match.time2 ?? "").replace(/s$/i, ""),
+      foul1: Boolean(match.foul1),
+      foul2: Boolean(match.foul2),
+    };
+  }
+
+  function updateDraft(match: Match, patch: Partial<MatchDraft>) {
+    const current = getDraft(match);
+    setDrafts((prev) => ({
+      ...prev,
+      [match.id]: { ...current, ...patch },
+    }));
+  }
+
+  async function handleSlotClickForSwap(matchIndex: number, lane: 1 | 2) {
+    if (!swapMode || !onSwapSlots) return;
+    if (!selectedSwapSlot) {
+      setSelectedSwapSlot({ matchIndex, lane });
+      return;
+    }
+    if (
+      selectedSwapSlot.matchIndex === matchIndex &&
+      selectedSwapSlot.lane === lane
+    ) {
+      setSelectedSwapSlot(null);
+      return;
+    }
+    const first = selectedSwapSlot;
+    setSelectedSwapSlot(null);
+    await onSwapSlots(first, { matchIndex, lane });
+  }
+
+  async function handleSubmitTimes(match: Match) {
+    if (!onRecordResult) return;
+    const draft = getDraft(match);
+    setBusyMatchId(match.id);
+    try {
+      await onRecordResult(match.id, draft);
+      setEditingFinishedIds((prev) => ({ ...prev, [match.id]: false }));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[match.id];
+        return next;
+      });
+    } finally {
+      setBusyMatchId(null);
+    }
+  }
+
+  async function handleClear(match: Match) {
+    if (!onClearResult) return;
+    setBusyMatchId(match.id);
+    try {
+      await onClearResult(match.id);
+      setEditingFinishedIds((prev) => ({ ...prev, [match.id]: false }));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[match.id];
+        return next;
+      });
+    } finally {
+      setBusyMatchId(null);
+    }
+  }
+
+  async function handleLiveClick(match: Match) {
+    if (!onToggleLive) return;
+    setBusyMatchId(match.id);
+    try {
+      await onToggleLive(match);
+    } finally {
+      setBusyMatchId(null);
+    }
+  }
+
+  return (
+    <div className="w-full">
+      {/* Swap Mode Banner in Admin */}
+      {mode === "admin" && swapMode && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 no-print">
+          <div className="flex items-center gap-2.5">
+            <ArrowLeftRight className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>
+              <strong>Modo intercambio manual activo:</strong> hacé clic en dos
+              carriles de la primera ronda para intercambiar los pilotos de
+              lugar.
+              {selectedSwapSlot
+                ? ` (Seleccionado: Cruce #${selectedSwapSlot.matchIndex + 1} — Carril ${selectedSwapSlot.lane})`
+                : ""}
+            </span>
+          </div>
+          {selectedSwapSlot && (
+            <button
+              type="button"
+              onClick={() => setSelectedSwapSlot(null)}
+              className="text-xs font-semibold text-amber-800 underline hover:text-amber-950"
+            >
+              Cancelar selección
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Printable Header (only visible on print) */}
+      <div className="hidden print-only mb-4 pb-3 border-b-2 border-slate-900">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-3xl font-extrabold italic uppercase">
+            PICADAS LA RIOJA —{" "}
+            {category.discipline === "motos" ? "MOTOS" : "AUTOS"}:{" "}
+            {category.name}
+          </h2>
+          <span className="text-sm font-semibold text-slate-600">
+            {hasTimeLimit
+              ? `Tope: ${category.minTime!.toFixed(2)}s (menor = se pasa)`
+              : "Sin tope (Libre)"}{" "}
+            · Llave de {bracket.size} lugares
+          </span>
+        </div>
+      </div>
+
+      {/* Horizontal Bracket Tree */}
+      <div className="bracket-scroll overflow-x-auto pb-4 print-expand">
+        <div className="inline-flex items-stretch gap-8 min-w-full px-1 py-2">
+          {bracket.rounds.map((round, rIdx) => {
+            const isFirstRound = rIdx === 0;
+            const isFinal = rIdx === bracket.rounds.length - 1;
+
+            return (
+              <div
+                key={round.index}
+                className={`flex flex-col shrink-0 ${cardWidth}`}
+              >
+                {/* Round Header */}
+                <div className="mb-4 flex items-center justify-between rounded-lg bg-white border border-slate-200 px-3 py-2 shadow-2xs">
+                  <span className="font-display font-bold uppercase tracking-wider text-sm text-slate-800">
+                    {round.name}
+                  </span>
+                  <span className="text-xs font-medium text-slate-500">
+                    {round.matches.length}{" "}
+                    {round.matches.length === 1 ? "cruce" : "cruces"}
+                  </span>
+                </div>
+
+                {/* Matches Column */}
+                <div className="flex-1 flex flex-col justify-around gap-5">
+                  {round.matches.map((match) => {
+                    const pilot1 = match.pilot1Id
+                      ? pilotsById[match.pilot1Id] ?? null
+                      : null;
+                    const pilot2 = match.pilot2Id
+                      ? pilotsById[match.pilot2Id] ?? null
+                      : null;
+
+                    const isLive = match.status === "live";
+                    const bothReady =
+                      !match.isBye && Boolean(pilot1) && Boolean(pilot2);
+                    const isBusy = busyMatchId === match.id;
+
+                    const showTimeEditor =
+                      mode === "admin" &&
+                      !swapMode &&
+                      bothReady &&
+                      (!match.winnerId || Boolean(editingFinishedIds[match.id]));
+
+                    const draft = getDraft(match);
+                    const previewEval = showTimeEditor
+                      ? evaluateMatchTimes({
+                          pilot1Id: match.pilot1Id,
+                          pilot2Id: match.pilot2Id,
+                          time1: draft.time1,
+                          time2: draft.time2,
+                          foul1: draft.foul1,
+                          foul2: draft.foul2,
+                          minTime: category.minTime,
+                        })
+                      : null;
+
+                    const canSubmitDraft =
+                      Boolean(previewEval?.winnerId) ||
+                      (parseRaceTime(draft.time1) !== null &&
+                        parseRaceTime(draft.time2) !== null);
+
+                    const isSlot1Selected =
+                      swapMode &&
+                      isFirstRound &&
+                      selectedSwapSlot?.matchIndex === match.matchIndex &&
+                      selectedSwapSlot?.lane === 1;
+                    const isSlot2Selected =
+                      swapMode &&
+                      isFirstRound &&
+                      selectedSwapSlot?.matchIndex === match.matchIndex &&
+                      selectedSwapSlot?.lane === 2;
+
+                    const renderSlot = (
+                      lane: 1 | 2,
+                      pilot: Pilot | null,
+                      savedTime: string | undefined,
+                      savedBreakout: boolean | undefined,
+                      savedFoul: boolean | undefined,
+                      isSelectedForSwap: boolean
+                    ) => {
+                      const isWinner =
+                        Boolean(pilot) && match.winnerId === pilot?.id;
+                      const isLoser =
+                        Boolean(pilot) &&
+                        Boolean(match.winnerId) &&
+                        match.winnerId !== pilot?.id;
+                      const isHighlighted =
+                        Boolean(pilot) && highlightPilotId === pilot?.id;
+                      const isClickableSwap =
+                        mode === "admin" && swapMode && isFirstRound;
+
+                      const laneDraftTime =
+                        lane === 1 ? draft.time1 : draft.time2;
+                      const laneDraftFoul =
+                        lane === 1 ? draft.foul1 : draft.foul2;
+                      const lanePreviewBreakout =
+                        lane === 1
+                          ? previewEval?.breakout1
+                          : previewEval?.breakout2;
+
+                      return (
+                        <div
+                          onClick={() => {
+                            if (isClickableSwap) {
+                              handleSlotClickForSwap(match.matchIndex, lane);
+                            }
+                          }}
+                          className={`relative flex items-center gap-2 px-3 py-2.5 transition-colors ${
+                            lane === 1 ? "border-b border-slate-100" : ""
+                          } ${
+                            isSelectedForSwap
+                              ? "bg-amber-100 ring-2 ring-inset ring-amber-500"
+                              : isWinner && !showTimeEditor
+                                ? "bg-emerald-50/90"
+                                : (savedBreakout || savedFoul) &&
+                                    !showTimeEditor
+                                  ? "bg-orange-50/60"
+                                  : isHighlighted
+                                    ? "bg-red-50/80 ring-2 ring-inset ring-red-400"
+                                    : isClickableSwap
+                                      ? "bg-white hover:bg-amber-50 cursor-pointer"
+                                      : "bg-white"
+                          }`}
+                        >
+                          {/* Lane tag */}
+                          <span
+                            className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-slate-100 text-slate-600"
+                            title={`Carril ${lane}`}
+                          >
+                            C{lane}
+                          </span>
+
+                          {pilot ? (
+                            <>
+                              <PilotNumberBadge
+                                number={pilot.number}
+                                discipline={category.discipline}
+                                size={tvMode ? "lg" : "md"}
+                                winner={isWinner && !showTimeEditor}
+                                muted={isLoser && !showTimeEditor}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1">
+                                  <p
+                                    className={`truncate font-semibold leading-tight ${
+                                      tvMode ? "text-base" : "text-sm"
+                                    } ${
+                                      isWinner && !showTimeEditor
+                                        ? "text-emerald-950"
+                                        : isLoser && !showTimeEditor
+                                          ? "text-slate-400 line-through"
+                                          : "text-slate-900"
+                                    }`}
+                                  >
+                                    {pilot.name}
+                                  </p>
+                                  {isWinner && !showTimeEditor && (
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                  )}
+                                </div>
+                                <p
+                                  className={`truncate text-xs ${
+                                    isLoser && !showTimeEditor
+                                      ? "text-slate-400"
+                                      : "text-slate-500"
+                                  }`}
+                                >
+                                  {pilot.vehicle}
+                                </p>
+                              </div>
+
+                              {/* Right side: Inline Time Editor (Admin) OR Saved Time + Badges */}
+                              {showTimeEditor ? (
+                                <div className="flex flex-col items-end gap-1 shrink-0 no-print">
+                                  <div className="flex items-center gap-1">
+                                    <div className="relative">
+                                      <input
+                                        type="text"
+                                        inputMode="decimal"
+                                        value={laneDraftTime}
+                                        onChange={(e) =>
+                                          updateDraft(
+                                            match,
+                                            lane === 1
+                                              ? { time1: e.target.value }
+                                              : { time2: e.target.value }
+                                          )
+                                        }
+                                        onKeyDown={(e) => {
+                                          if (
+                                            e.key === "Enter" &&
+                                            canSubmitDraft
+                                          ) {
+                                            e.preventDefault();
+                                            handleSubmitTimes(match);
+                                          }
+                                        }}
+                                        placeholder={
+                                          hasTimeLimit
+                                            ? category.minTime!.toFixed(2)
+                                            : "0.00"
+                                        }
+                                        aria-label={`Tiempo Carril ${lane}`}
+                                        className={`w-[68px] rounded-md border px-1.5 py-1 text-right font-mono text-xs font-bold focus:outline-none ${
+                                          lanePreviewBreakout
+                                            ? "border-orange-500 bg-orange-50 text-orange-900 focus:ring-2 focus:ring-orange-300"
+                                            : "border-slate-300 bg-white text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
+                                        }`}
+                                      />
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraft(
+                                          match,
+                                          lane === 1
+                                            ? { foul1: !draft.foul1 }
+                                            : { foul2: !draft.foul2 }
+                                        )
+                                      }
+                                      title="Marcar falsa largada (Rojo)"
+                                      className={`rounded-md border px-1.5 py-1 text-[10px] font-bold uppercase transition-colors ${
+                                        laneDraftFoul
+                                          ? "border-red-600 bg-red-600 text-white"
+                                          : "border-slate-200 bg-slate-50 text-slate-500 hover:border-red-300 hover:text-red-600"
+                                      }`}
+                                    >
+                                      R
+                                    </button>
+                                  </div>
+                                  {lanePreviewBreakout && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-orange-800">
+                                      <AlertTriangle className="h-2.5 w-2.5" />
+                                      Se pasó
+                                    </span>
+                                  )}
+                                  {laneDraftFoul && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-red-700">
+                                      <Flag className="h-2.5 w-2.5" />
+                                      Rojo
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-end gap-0.5 shrink-0">
+                                  {savedTime && (
+                                    <span
+                                      className={`font-mono text-xs font-bold px-1.5 py-0.5 rounded ${
+                                        isWinner
+                                          ? "bg-emerald-100 text-emerald-800"
+                                          : savedBreakout
+                                            ? "bg-orange-100 text-orange-800 line-through"
+                                            : "bg-slate-100 text-slate-600"
+                                      }`}
+                                    >
+                                      {savedTime}
+                                    </span>
+                                  )}
+                                  {savedBreakout && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-orange-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                                      SE PASÓ
+                                    </span>
+                                  )}
+                                  {savedFoul && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                                      ROJO
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <div className="flex-1 flex items-center justify-between py-1">
+                              <span className="text-xs font-medium italic text-slate-400">
+                                {match.isBye && isFirstRound
+                                  ? "Pase libre (BYE)"
+                                  : "A definir..."}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    };
+
+                    return (
+                      <div key={match.id} className="relative">
+                        <div
+                          className={`overflow-hidden rounded-xl border bg-white transition-all ${
+                            isLive
+                              ? "border-red-500 ring-2 ring-red-500/20 shadow-md"
+                              : isFinal
+                                ? "border-amber-300 shadow-sm"
+                                : "border-slate-200 shadow-xs"
+                          } ${isBusy ? "opacity-70 pointer-events-none" : ""}`}
+                        >
+                          {/* Match Top Bar */}
+                          <div
+                            className={`flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold border-b ${
+                              isLive
+                                ? "bg-red-600 text-white border-red-600"
+                                : isFinal
+                                  ? "bg-amber-50 text-amber-900 border-amber-200"
+                                  : "bg-slate-50 text-slate-600 border-slate-100"
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              {isLive ? (
+                                <>
+                                  <span className="relative flex h-2 w-2">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                                  </span>
+                                  <span className="uppercase tracking-wider">
+                                    En Pista Ahora
+                                  </span>
+                                </>
+                              ) : isFinal ? (
+                                <>
+                                  <Trophy className="h-3.5 w-3.5 text-amber-600" />
+                                  <span className="uppercase tracking-wider">
+                                    Gran Final
+                                  </span>
+                                </>
+                              ) : (
+                                <span>Cruce #{match.matchIndex + 1}</span>
+                              )}
+                            </div>
+
+                            {match.isBye ? (
+                              <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] text-slate-600">
+                                PASE LIBRE
+                              </span>
+                            ) : match.winnerId ? (
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                                  isLive
+                                    ? "bg-white/20 text-white"
+                                    : "bg-emerald-100 text-emerald-700"
+                                }`}
+                              >
+                                FINALIZADO
+                              </span>
+                            ) : null}
+                          </div>
+
+                          {/* Lane 1 & Lane 2 */}
+                          {renderSlot(
+                            1,
+                            pilot1,
+                            match.time1,
+                            match.breakout1,
+                            match.foul1,
+                            isSlot1Selected
+                          )}
+                          {renderSlot(
+                            2,
+                            pilot2,
+                            match.time2,
+                            match.breakout2,
+                            match.foul2,
+                            isSlot2Selected
+                          )}
+
+                          {/* Admin Action Bar */}
+                          {mode === "admin" && !swapMode && bothReady && (
+                            <div className="border-t border-slate-100 bg-slate-50/90 px-2.5 py-2 space-y-1.5 no-print">
+                              {showTimeEditor ? (
+                                <>
+                                  {/* Live evaluation preview line */}
+                                  {previewEval &&
+                                    previewEval.reason !== "incomplete" && (
+                                      <div
+                                        className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
+                                          previewEval.reason === "tie"
+                                            ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                            : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                        }`}
+                                      >
+                                        {previewEval.reason === "tie" ? (
+                                          "Empate exacto — ajustar tiempo para desempatar"
+                                        ) : (
+                                          <>
+                                            Avanza:{" "}
+                                            <strong>
+                                              #
+                                              {
+                                                pilotsById[
+                                                  previewEval.winnerId!
+                                                ]?.number
+                                              }{" "}
+                                              {
+                                                pilotsById[
+                                                  previewEval.winnerId!
+                                                ]?.name
+                                              }
+                                            </strong>
+                                            {previewEval.reason === "breakout"
+                                              ? " (rival se pasó)"
+                                              : previewEval.reason ===
+                                                  "double_breakout"
+                                                ? " (ambos pasaron, más cerca del tope)"
+                                                : previewEval.reason === "foul"
+                                                  ? " (rival rojo)"
+                                                  : " (mejor tiempo)"}
+                                          </>
+                                        )}
+                                      </div>
+                                    )}
+
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleLiveClick(match)}
+                                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                                        isLive
+                                          ? "bg-red-600 text-white hover:bg-red-700"
+                                          : "bg-white border border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-700"
+                                      }`}
+                                    >
+                                      <Radio className="h-3 w-3" />
+                                      {isLive ? "Quitar" : "En Pista"}
+                                    </button>
+
+                                    <div className="flex items-center gap-1">
+                                      {match.winnerId && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setEditingFinishedIds((prev) => ({
+                                              ...prev,
+                                              [match.id]: false,
+                                            }))
+                                          }
+                                          className="rounded-md px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
+                                        >
+                                          Cancelar
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        disabled={!canSubmitDraft}
+                                        onClick={() => handleSubmitTimes(match)}
+                                        className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                      >
+                                        <Check className="h-3 w-3" />
+                                        Definir
+                                      </button>
+                                    </div>
+                                  </div>
+                                </>
+                              ) : (
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setEditingFinishedIds((prev) => ({
+                                        ...prev,
+                                        [match.id]: true,
+                                      }))
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                                  >
+                                    <Clock className="h-3 w-3" />
+                                    Editar tiempos
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClear(match)}
+                                    title="Borrar resultado y tiempos"
+                                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+                                  >
+                                    <RotateCcw className="h-3 w-3" />
+                                    Limpiar
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Champion / Podium Column */}
+          <div className="flex flex-col justify-center shrink-0 w-[240px]">
+            <div className="mb-4 flex items-center justify-between rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
+              <span className="font-display font-bold uppercase tracking-wider text-sm text-amber-900 flex items-center gap-1.5">
+                <Trophy className="h-4 w-4 text-amber-600" />
+                Podio
+              </span>
+              <span className="text-xs font-semibold text-amber-700">
+                {category.name}
+              </span>
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center">
+              {champion ? (
+                <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm">
+                  <div className="flex items-center gap-2 text-amber-700 mb-3">
+                    <Trophy className="h-5 w-5 text-amber-500" />
+                    <span className="font-display text-sm font-extrabold uppercase tracking-wider">
+                      1° Puesto — Campeón
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <PilotNumberBadge
+                      number={champion.number}
+                      discipline={category.discipline}
+                      size="lg"
+                      winner
+                    />
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 truncate">
+                        {champion.name}
+                      </p>
+                      <p className="text-xs text-slate-600 truncate">
+                        {champion.vehicle}
+                      </p>
+                      <p className="text-[11px] text-slate-400 truncate">
+                        {champion.city}
+                      </p>
+                    </div>
+                  </div>
+
+                  {runnerUp && (
+                    <div className="mt-4 pt-3 border-t border-amber-200/70">
+                      <div className="flex items-center gap-1.5 text-slate-500 mb-2">
+                        <Award className="h-4 w-4 text-slate-400" />
+                        <span className="font-display text-xs font-bold uppercase tracking-wider">
+                          2° Puesto — Subcampeón
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <PilotNumberBadge
+                          number={runnerUp.number}
+                          discipline={category.discipline}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800 truncate">
+                            {runnerUp.name}
+                          </p>
+                          <p className="text-xs text-slate-500 truncate">
+                            {runnerUp.vehicle}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-center">
+                  <Trophy className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                  <p className="font-display font-bold uppercase text-sm text-slate-500">
+                    Campeón a definir
+                  </p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Se completará automáticamente al definir la Gran Final por
+                    tiempo.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
