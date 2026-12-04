@@ -391,6 +391,17 @@ export function AdminDashboard() {
     );
   }
 
+  async function handleAutoLiveMatch(match: Match) {
+    if (match.status === "live" || match.winnerId) return;
+    await apiCall("/api/brackets", "POST", {
+      action: "updateMatch",
+      categoryId: effectiveBracketCategoryId,
+      matchId: match.id,
+      status: "live",
+      exclusiveLive: true,
+    });
+  }
+
   async function handleSwapSlots(
     slotA: { matchIndex: number; lane: 1 | 2 },
     slotB: { matchIndex: number; lane: 1 | 2 }
@@ -1271,6 +1282,7 @@ export function AdminDashboard() {
                           onRecordResult={handleRecordResult}
                           onClearResult={handleClearResult}
                           onToggleLive={handleToggleLive}
+                          onAutoLive={handleAutoLiveMatch}
                           onSwapSlots={handleSwapSlots}
                         />
                       </div>

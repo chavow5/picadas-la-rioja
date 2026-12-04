@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Trophy,
   Radio,
@@ -61,6 +61,7 @@ interface BracketViewProps {
   ) => Promise<void>;
   onClearResult?: (matchId: string) => Promise<void>;
   onToggleLive?: (match: Match) => Promise<void>;
+  onAutoLive?: (match: Match) => Promise<void>;
   onSwapSlots?: (slotA: SlotRef, slotB: SlotRef) => Promise<void>;
 }
 
@@ -75,6 +76,7 @@ export function BracketView({
   onRecordResult,
   onClearResult,
   onToggleLive,
+  onAutoLive,
   onSwapSlots,
 }: BracketViewProps) {
   const [selectedSwapSlot, setSelectedSwapSlot] = useState<SlotRef | null>(null);
@@ -83,6 +85,7 @@ export function BracketView({
     Record<string, boolean>
   >({});
   const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
+  const autoLiveInFlightRef = useRef<string | null>(null);
   const [mobileSelection, setMobileSelection] = useState<{
     bracketId: string;
     tab: number | "podium";
@@ -218,6 +221,24 @@ export function BracketView({
     } finally {
       setBusyMatchId(null);
     }
+  }
+
+  function ensureMatchLive(match: Match) {
+    if (
+      mode !== "admin" ||
+      !onAutoLive ||
+      match.status === "live" ||
+      match.winnerId ||
+      autoLiveInFlightRef.current === match.id
+    ) {
+      return;
+    }
+    autoLiveInFlightRef.current = match.id;
+    void onAutoLive(match).finally(() => {
+      if (autoLiveInFlightRef.current === match.id) {
+        autoLiveInFlightRef.current = null;
+      }
+    });
   }
 
   return (
@@ -472,6 +493,7 @@ export function BracketView({
                       const toggleLaneStatus = (
                         status: "foul" | "dns" | "dnf"
                       ) => {
+                        ensureMatchLive(match);
                         if (lane === 1) {
                           const nextFoul = status === "foul" ? !draft.foul1 : false;
                           const nextDns = status === "dns" ? !draft.dns1 : false;
@@ -581,7 +603,9 @@ export function BracketView({
                                     maxLength={6}
                                     disabled={laneNoTime}
                                     value={laneNoTime ? "" : laneDraftTime}
+                                    onFocus={() => ensureMatchLive(match)}
                                     onChange={(e) => {
+                                      ensureMatchLive(match);
                                       const formatted = sanitizeRaceTimeInput(
                                         e.target.value,
                                         laneDraftTime
