@@ -17,6 +17,7 @@ type BracketAction =
       mode: "random" | "seeded";
       onlyCheckedIn?: boolean;
       pilotIds?: string[];
+      startLive?: boolean;
     }
   | {
       action: "recordResult";
@@ -26,6 +27,10 @@ type BracketAction =
       time2?: string;
       foul1?: boolean;
       foul2?: boolean;
+      dns1?: boolean;
+      dns2?: boolean;
+      dnf1?: boolean;
+      dnf2?: boolean;
     }
   | {
       action: "clearResult";
@@ -101,6 +106,21 @@ export async function POST(request: Request) {
           eligible,
           body.mode
         );
+
+        if (body.startLive) {
+          for (const [catId, b] of Object.entries(state.brackets)) {
+            if (catId === body.categoryId) continue;
+            for (const round of b.rounds) {
+              for (const m of round.matches) {
+                if (m.status === "live") {
+                  m.status = m.winnerId ? "finished" : "pending";
+                }
+              }
+            }
+          }
+          state.event.liveCategoryId = body.categoryId;
+          state.event.status = "en_vivo";
+        }
       } else if (body.action === "recordResult") {
         const bracket = state.brackets[body.categoryId];
         if (!bracket) throw new Error("Llave no encontrada");
@@ -113,6 +133,10 @@ export async function POST(request: Request) {
             time2: body.time2,
             foul1: body.foul1,
             foul2: body.foul2,
+            dns1: body.dns1,
+            dns2: body.dns2,
+            dnf1: body.dnf1,
+            dnf2: body.dnf2,
             minTime: category?.minTime ?? null,
           }
         );

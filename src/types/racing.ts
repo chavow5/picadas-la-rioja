@@ -48,6 +48,10 @@ export interface Match {
   breakout2?: boolean; // true si Carril 2 se pasó del tope de la categoría
   foul1?: boolean; // true si Carril 1 hizo falsa largada (rojo)
   foul2?: boolean; // true si Carril 2 hizo falsa largada (rojo)
+  dns1?: boolean; // true si Carril 1 no largó (DNS)
+  dns2?: boolean; // true si Carril 2 no largó (DNS)
+  dnf1?: boolean; // true si Carril 1 no finalizó (DNF)
+  dnf2?: boolean; // true si Carril 2 no finalizó (DNF)
   isBye: boolean;
   status: MatchStatus;
   finishedAt?: string; // ISO timestamp cuando se definió el pique

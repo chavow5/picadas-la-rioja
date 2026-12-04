@@ -45,6 +45,7 @@ import type {
 import { BrandLogo } from "@/components/BrandLogo";
 import { PilotNumberBadge } from "@/components/PilotNumberBadge";
 import { BracketView } from "@/components/BracketView";
+import { parseRaceTime, sanitizeRaceTimeInput } from "@/lib/bracket-engine";
 
 type AdminTab = "brackets" | "pilots" | "categories" | "event";
 
@@ -335,6 +336,10 @@ export function AdminDashboard() {
       time2: string;
       foul1: boolean;
       foul2: boolean;
+      dns1: boolean;
+      dns2: boolean;
+      dnf1: boolean;
+      dnf2: boolean;
     }
   ) {
     await apiCall(
@@ -415,6 +420,26 @@ export function AdminDashboard() {
     );
   }
 
+  async function handleGenerateAndStartLive() {
+    if (!effectiveBracketCategoryId) return;
+    const cat = categoriesById[effectiveBracketCategoryId];
+    setSwapMode(false);
+    await apiCall(
+      "/api/brackets",
+      "POST",
+      {
+        action: "generate",
+        categoryId: effectiveBracketCategoryId,
+        mode: "random",
+        onlyCheckedIn,
+        startLive: true,
+      },
+      cat
+        ? `Llave iniciada EN VIVO: ${cat.discipline === "motos" ? "Motos" : "Autos"} · ${cat.name}`
+        : "Llave iniciada en vivo"
+    );
+  }
+
   async function handleStartLiveBracket(categoryId: string) {
     const cat = categoriesById[categoryId];
     await apiCall(
@@ -438,10 +463,7 @@ export function AdminDashboard() {
 
   // Category handlers
   function parseMinTimeInput(raw: string): number | null {
-    const cleaned = raw.trim().replace(",", ".");
-    if (!cleaned) return null;
-    const n = Number(cleaned);
-    return Number.isFinite(n) && n > 0 ? n : null;
+    return parseRaceTime(raw);
   }
 
   async function handleAddCategory(e: React.FormEvent) {
@@ -993,7 +1015,7 @@ export function AdminDashboard() {
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center gap-2 pt-2 border-t border-slate-100 -mx-4 px-4 sm:mx-0 sm:px-0">
                 {bracketCategories.map((cat) => {
                   const count = state.pilots.filter(
                     (p) => p.categoryId === cat.id
@@ -1009,7 +1031,7 @@ export function AdminDashboard() {
                         setBracketCategoryId(cat.id);
                         setSwapMode(false);
                       }}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
+                      className={`inline-flex items-center gap-2 shrink-0 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
                         selected
                           ? bracketDiscipline === "motos"
                             ? "border-amber-500 bg-amber-50 text-amber-900"
@@ -1079,6 +1101,7 @@ export function AdminDashboard() {
                         <input
                           type="text"
                           inputMode="decimal"
+                          maxLength={6}
                           value={
                             minTimeDrafts[selectedBracketCategory.id] ??
                             (selectedBracketCategory.minTime != null
@@ -1086,10 +1109,21 @@ export function AdminDashboard() {
                               : "")
                           }
                           onChange={(e) =>
-                            setMinTimeDrafts((prev) => ({
-                              ...prev,
-                              [selectedBracketCategory.id]: e.target.value,
-                            }))
+                            setMinTimeDrafts((prev) => {
+                              const currentVal =
+                                prev[selectedBracketCategory.id] ??
+                                (selectedBracketCategory.minTime != null
+                                  ? selectedBracketCategory.minTime.toFixed(2)
+                                  : "");
+                              return {
+                                ...prev,
+                                [selectedBracketCategory.id]:
+                                  sanitizeRaceTimeInput(
+                                    e.target.value,
+                                    currentVal
+                                  ),
+                              };
+                            })
                           }
                           onBlur={(e) =>
                             handleUpdateCategoryMinTime(
@@ -1205,40 +1239,87 @@ export function AdminDashboard() {
 
                 <div className="p-5">
                   {currentBracket ? (
-                    <>
-                      <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 no-print">
-                        <strong>Control por tiempo:</strong> cargá los segundos
-                        de Carril 1 y Carril 2 y tocá{" "}
-                        <strong className="text-slate-900">Definir</strong> (o
-                        presioná Enter). El sistema avanza automáticamente al
-                        ganador y detecta si algún piloto{" "}
-                        <strong className="text-orange-700">SE PASÓ</strong> del
-                        tope de la categoría. Usá{" "}
-                        <strong className="text-red-700">R</strong> si hubo
-                        falsa largada (Rojo).
+                    <div className="relative">
+                      <div
+                        className={
+                          !isCurrentBracketLive && !swapMode
+                            ? "opacity-30 pointer-events-none select-none transition-opacity duration-200 print:opacity-100"
+                            : "transition-opacity duration-200"
+                        }
+                      >
+                        <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 no-print">
+                          <strong>Control por tiempo:</strong> cargá los segundos
+                          de Carril 1 y Carril 2 y tocá{" "}
+                          <strong className="text-slate-900">Definir</strong> (o
+                          presioná Enter). El sistema avanza automáticamente al
+                          ganador y detecta si algún piloto{" "}
+                          <strong className="text-orange-700">SE PASÓ</strong> del
+                          tope de la categoría. Usá{" "}
+                          <strong className="text-red-700">R</strong> (Rojo),{" "}
+                          <strong className="text-slate-800">NL</strong> (No
+                          largó) o{" "}
+                          <strong className="text-amber-700">DNF</strong> (No
+                          finalizó).
+                        </div>
+
+                        <BracketView
+                          bracket={currentBracket}
+                          category={selectedBracketCategory}
+                          pilotsById={pilotsById}
+                          mode="admin"
+                          swapMode={swapMode}
+                          onRecordResult={handleRecordResult}
+                          onClearResult={handleClearResult}
+                          onToggleLive={handleToggleLive}
+                          onSwapSlots={handleSwapSlots}
+                        />
                       </div>
 
-                      <BracketView
-                        bracket={currentBracket}
-                        category={selectedBracketCategory}
-                        pilotsById={pilotsById}
-                        mode="admin"
-                        swapMode={swapMode}
-                        onRecordResult={handleRecordResult}
-                        onClearResult={handleClearResult}
-                        onToggleLive={handleToggleLive}
-                        onSwapSlots={handleSwapSlots}
-                      />
-                    </>
+                      {!isCurrentBracketLive && !swapMode && (
+                        <div className="absolute inset-0 z-10 flex items-start justify-center pt-8 sm:pt-20 px-4 no-print">
+                          <div className="flex flex-col items-center text-center rounded-2xl border border-slate-200/90 bg-white/85 backdrop-blur-xs px-7 py-6 shadow-xl">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleStartLiveBracket(
+                                  effectiveBracketCategoryId
+                                )
+                              }
+                              disabled={saving}
+                              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                            >
+                              <Play className="h-4 w-4 fill-current" />
+                              Iniciar Llave
+                            </button>
+                            <p className="mt-2.5 text-xs font-medium text-slate-600 max-w-xs">
+                              Activá esta llave para mostrarla en vivo al público
+                              y cargar los tiempos.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   ) : (
-                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 py-14 px-6 text-center">
-                      <GitBranch className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 py-14 px-6 text-center flex flex-col items-center">
+                      {currentEligiblePilots.length >= 2 ? (
+                        <button
+                          type="button"
+                          onClick={handleGenerateAndStartLive}
+                          disabled={saving}
+                          className="mb-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                        >
+                          <Play className="h-4 w-4 fill-current" />
+                          Iniciar Llave
+                        </button>
+                      ) : (
+                        <GitBranch className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+                      )}
                       <h3 className="font-display text-xl font-bold uppercase text-slate-700">
                         Sin llave generada en {selectedBracketCategory.name}
                       </h3>
                       <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
                         {currentEligiblePilots.length >= 2
-                          ? `Tenés ${currentEligiblePilots.length} pilotos listos. Presioná "Sortear Aleatorio" o "Armar por N°" para generar la llave y publicarla al instante.`
+                          ? `Tenés ${currentEligiblePilots.length} pilotos listos. Presioná "Iniciar Llave" para generarla y mostrarla en vivo al instante, o usá "Sortear Aleatorio" / "Armar por N°".`
                           : "Se necesitan al menos 2 pilotos disponibles en esta categoría para armar la llave."}
                       </p>
                       {currentEligiblePilots.length < 2 && (
@@ -1628,8 +1709,13 @@ export function AdminDashboard() {
                   <input
                     type="text"
                     inputMode="decimal"
+                    maxLength={6}
                     value={newCatMinTime}
-                    onChange={(e) => setNewCatMinTime(e.target.value)}
+                    onChange={(e) =>
+                      setNewCatMinTime((prev) =>
+                        sanitizeRaceTimeInput(e.target.value, prev)
+                      )
+                    }
                     placeholder="Tope seg (vacío = Libre)"
                     className="w-40 text-sm font-mono text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:outline-none"
                   />
@@ -1728,6 +1814,7 @@ export function AdminDashboard() {
                                 <input
                                   type="text"
                                   inputMode="decimal"
+                                  maxLength={6}
                                   value={
                                     minTimeDrafts[cat.id] ??
                                     (cat.minTime != null
@@ -1735,10 +1822,20 @@ export function AdminDashboard() {
                                       : "")
                                   }
                                   onChange={(e) =>
-                                    setMinTimeDrafts((prev) => ({
-                                      ...prev,
-                                      [cat.id]: e.target.value,
-                                    }))
+                                    setMinTimeDrafts((prev) => {
+                                      const currentVal =
+                                        prev[cat.id] ??
+                                        (cat.minTime != null
+                                          ? cat.minTime.toFixed(2)
+                                          : "");
+                                      return {
+                                        ...prev,
+                                        [cat.id]: sanitizeRaceTimeInput(
+                                          e.target.value,
+                                          currentVal
+                                        ),
+                                      };
+                                    })
                                   }
                                   onBlur={(e) =>
                                     handleUpdateCategoryMinTime(

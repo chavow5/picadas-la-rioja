@@ -1,9 +1,4 @@
 import type { AppState, Category, Discipline, Pilot } from "@/types/racing";
-import {
-  generateBracket,
-  recordMatchResult,
-  updateMatchDetails,
-} from "@/lib/bracket-engine";
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Categorías Motos (exactas de la imagen, con tope de segundos editable)
@@ -302,150 +297,19 @@ export function createDemoState(): AppState {
     ),
   ];
 
-  // 1) Autos Clase 4 (tope 11.00s -> 12 pilotos, llave de 16 con ejemplo de "SE PASÓ" y 1 cruce EN PISTA)
-  const autosClase4Pilots = demoPilots.filter(
-    (p) => p.categoryId === "autos-clase-4" && p.checkedIn
-  );
-  let autosC4Bracket = generateBracket("autos-clase-4", autosClase4Pilots, "seeded");
-  const c4Round0 = autosC4Bracket.rounds[0].matches;
-  const playableC4 = c4Round0.filter((m) => !m.isBye && m.pilot1Id && m.pilot2Id);
-  if (playableC4[0]) {
-    // Carrera limpia: 11.12s vence a 11.45s
-    autosC4Bracket = recordMatchResult(autosC4Bracket, playableC4[0].id, {
-      time1: "11.12",
-      time2: "11.45",
-      minTime: 11.0,
-    });
-  }
-  if (playableC4[1]) {
-    // Ejemplo real de SE PASÓ: Carril 1 hizo 10.82s (< 11.00s -> SE PASÓ), gana Carril 2 con 11.24s
-    autosC4Bracket = recordMatchResult(autosC4Bracket, playableC4[1].id, {
-      time1: "10.82",
-      time2: "11.24",
-      minTime: 11.0,
-    });
-  }
-  if (playableC4[2]) {
-    autosC4Bracket = updateMatchDetails(autosC4Bracket, playableC4[2].id, {
-      status: "live",
-    });
-  }
-
-  // 2) Autos Libre (sin tope -> 8 pilotos, llave COMPLETA con Campeón y Subcampeón)
-  const autosLibrePilots = demoPilots.filter(
-    (p) => p.categoryId === "autos-libre" && p.checkedIn
-  );
-  let autosLibreBracket = generateBracket("autos-libre", autosLibrePilots, "seeded");
-  const qfTimes = [
-    ["7.42", "7.88"],
-    ["7.65", "7.51"],
-    ["7.39", "7.72"],
-    ["7.81", "7.48"],
-  ] as const;
-  autosLibreBracket.rounds[0].matches.forEach((m, idx) => {
-    const [t1, t2] = qfTimes[idx];
-    autosLibreBracket = recordMatchResult(autosLibreBracket, m.id, {
-      time1: t1,
-      time2: t2,
-      minTime: null,
-    });
-  });
-  const sf0 = autosLibreBracket.rounds[1].matches[0];
-  const sf1 = autosLibreBracket.rounds[1].matches[1];
-  if (sf0) {
-    autosLibreBracket = recordMatchResult(autosLibreBracket, sf0.id, {
-      time1: "7.31",
-      time2: "7.49",
-      minTime: null,
-    });
-  }
-  if (sf1) {
-    autosLibreBracket = recordMatchResult(autosLibreBracket, sf1.id, {
-      time1: "7.36",
-      time2: "7.44",
-      minTime: null,
-    });
-  }
-  const finalMatch = autosLibreBracket.rounds[2].matches[0];
-  if (finalMatch) {
-    autosLibreBracket = recordMatchResult(autosLibreBracket, finalMatch.id, {
-      time1: "7.18",
-      time2: "7.29",
-      minTime: null,
-    });
-  }
-
-  // 3) Motos 110 Libre (sin tope -> 12 presentes de 14 inscriptos, llave de 16 recién sorteada)
-  const motos110Pilots = demoPilots.filter(
-    (p) => p.categoryId === "motos-110-libre" && p.checkedIn
-  );
-  const motos110Bracket = generateBracket(
-    "motos-110-libre",
-    motos110Pilots,
-    "seeded"
-  );
-
-  // 4) Motos Libre de 2T (sin tope -> 6 pilotos, llave de 8 con 1 pique finalizado)
-  const motos2tPilots = demoPilots.filter(
-    (p) => p.categoryId === "motos-libre-2t" && p.checkedIn
-  );
-  let motos2tBracket = generateBracket("motos-libre-2t", motos2tPilots, "seeded");
-  const playable2t = motos2tBracket.rounds[0].matches.filter(
-    (m) => !m.isBye && m.pilot1Id && m.pilot2Id
-  );
-  if (playable2t[0]) {
-    motos2tBracket = recordMatchResult(motos2tBracket, playable2t[0].id, {
-      time1: "8.15",
-      time2: "8.48",
-      minTime: null,
-    });
-  }
-
-  // Assign staggered realistic timestamps to finished demo runs so "Resultados Recientes" shows chronological order
-  const baseMs = Date.now();
-  const stampMatch = (
-    bracket: typeof autosC4Bracket,
-    matchId: string | undefined,
-    minutesAgo: number
-  ) => {
-    if (!matchId) return;
-    for (const r of bracket.rounds) {
-      for (const m of r.matches) {
-        if (m.id === matchId && m.winnerId && !m.isBye) {
-          m.finishedAt = new Date(baseMs - minutesAgo * 60_000).toISOString();
-        }
-      }
-    }
-  };
-
-  stampMatch(autosC4Bracket, playableC4[1]?.id, 1); // Most recent: SE PASÓ in Autos Clase 4
-  stampMatch(motos2tBracket, playable2t[0]?.id, 3); // 3 min ago: Motos Libre 2T
-  stampMatch(autosC4Bracket, playableC4[0]?.id, 5); // 5 min ago: Autos Clase 4
-  stampMatch(autosLibreBracket, finalMatch?.id, 9); // 9 min ago: Final Autos Libre
-  stampMatch(autosLibreBracket, sf1?.id, 14);
-  stampMatch(autosLibreBracket, sf0?.id, 17);
-  autosLibreBracket.rounds[0].matches.forEach((m, i) => {
-    stampMatch(autosLibreBracket, m.id, 22 + i * 3);
-  });
-
   return {
     event: {
       name: "Fecha #1 — Campeonato Picadas La Rioja",
       date: new Date().toISOString().slice(0, 10),
       location: "Picódromo La Rioja — Recta Principal",
       status: "en_vivo",
-      announcement: "Autos Clase 4",
+      announcement: "",
       adminPin: "",
-      liveCategoryId: "autos-clase-4",
+      liveCategoryId: null,
     },
     categories: structuredClone(DEFAULT_CATEGORIES),
     pilots: demoPilots,
-    brackets: {
-      "autos-clase-4": autosC4Bracket,
-      "autos-libre": autosLibreBracket,
-      "motos-110-libre": motos110Bracket,
-      "motos-libre-2t": motos2tBracket,
-    },
+    brackets: {},
     updatedAt: now,
   };
 }

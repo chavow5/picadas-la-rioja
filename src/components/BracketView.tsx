@@ -18,6 +18,7 @@ import {
   evaluateMatchTimes,
   getBracketPodium,
   parseRaceTime,
+  sanitizeRaceTimeInput,
 } from "@/lib/bracket-engine";
 import { PilotNumberBadge } from "@/components/PilotNumberBadge";
 
@@ -31,6 +32,10 @@ interface MatchDraft {
   time2: string;
   foul1: boolean;
   foul2: boolean;
+  dns1: boolean;
+  dns2: boolean;
+  dnf1: boolean;
+  dnf2: boolean;
 }
 
 interface BracketViewProps {
@@ -48,6 +53,10 @@ interface BracketViewProps {
       time2: string;
       foul1: boolean;
       foul2: boolean;
+      dns1: boolean;
+      dns2: boolean;
+      dnf1: boolean;
+      dnf2: boolean;
     }
   ) => Promise<void>;
   onClearResult?: (matchId: string) => Promise<void>;
@@ -74,6 +83,11 @@ export function BracketView({
     Record<string, boolean>
   >({});
   const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
+  const [mobileSelection, setMobileSelection] = useState<{
+    bracketId: string;
+    tab: number | "podium";
+  } | null>(null);
+  const [mobileTreeMode, setMobileTreeMode] = useState(false);
 
   const { championId, runnerUpId } = getBracketPodium(bracket);
   const champion = championId ? pilotsById[championId] : null;
@@ -86,6 +100,42 @@ export function BracketView({
     : mode === "admin"
       ? "w-[310px]"
       : "w-[290px]";
+  const responsiveCardWidth = tvMode
+    ? "w-full md:w-[330px]"
+    : mode === "admin"
+      ? "w-full md:w-[310px]"
+      : "w-full md:w-[290px]";
+
+  // Pick the most relevant round by default on mobile (live round -> highlighted pilot -> first open round -> final)
+  const defaultMobileTab: number | "podium" = (() => {
+    if (highlightPilotId) {
+      for (let i = bracket.rounds.length - 1; i >= 0; i--) {
+        if (
+          bracket.rounds[i].matches.some(
+            (m) =>
+              m.pilot1Id === highlightPilotId ||
+              m.pilot2Id === highlightPilotId
+          )
+        ) {
+          return i;
+        }
+      }
+    }
+    const liveIdx = bracket.rounds.findIndex((r) =>
+      r.matches.some((m) => m.status === "live")
+    );
+    if (liveIdx >= 0) return liveIdx;
+    const openIdx = bracket.rounds.findIndex((r) =>
+      r.matches.some((m) => !m.isBye && !m.winnerId)
+    );
+    if (openIdx >= 0) return openIdx;
+    return Math.max(0, bracket.rounds.length - 1);
+  })();
+
+  const activeMobileTab: number | "podium" =
+    mobileSelection && mobileSelection.bracketId === bracket.categoryId
+      ? mobileSelection.tab
+      : defaultMobileTab;
 
   function getDraft(match: Match): MatchDraft {
     if (drafts[match.id]) return drafts[match.id];
@@ -94,6 +144,10 @@ export function BracketView({
       time2: (match.time2 ?? "").replace(/s$/i, ""),
       foul1: Boolean(match.foul1),
       foul2: Boolean(match.foul2),
+      dns1: Boolean(match.dns1),
+      dns2: Boolean(match.dns2),
+      dnf1: Boolean(match.dnf1),
+      dnf2: Boolean(match.dnf2),
     };
   }
 
@@ -211,20 +265,108 @@ export function BracketView({
         </div>
       </div>
 
-      {/* Horizontal Bracket Tree */}
-      <div className="bracket-scroll overflow-x-auto pb-4 print-expand">
-        <div className="inline-flex items-stretch gap-8 min-w-full px-1 py-2">
+      {/* Mobile Round Selector (clean 1-round-at-a-time view on phones) */}
+      <div className="md:hidden mb-3 flex items-center gap-2 no-print">
+        <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          {bracket.rounds.map((round, rIdx) => {
+            const hasLive = round.matches.some((m) => m.status === "live");
+            const selected = !mobileTreeMode && activeMobileTab === rIdx;
+            return (
+              <button
+                key={round.index}
+                type="button"
+                onClick={() => {
+                  setMobileTreeMode(false);
+                  setMobileSelection({
+                    bracketId: bracket.categoryId,
+                    tab: rIdx,
+                  });
+                }}
+                className={`inline-flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  selected
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : hasLive
+                      ? "bg-red-50 text-red-700 border border-red-200"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {hasLive && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
+                )}
+                <span>{round.name}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTreeMode(false);
+              setMobileSelection({
+                bracketId: bracket.categoryId,
+                tab: "podium",
+              });
+            }}
+            className={`inline-flex items-center gap-1 shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              !mobileTreeMode && activeMobileTab === "podium"
+                ? "bg-amber-500 text-white shadow-2xs"
+                : champion
+                  ? "bg-amber-50 text-amber-800 border border-amber-200"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            <Trophy className="h-3 w-3" />
+            <span>Podio</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileTreeMode((v) => !v)}
+          className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+            mobileTreeMode
+              ? "border-slate-900 bg-slate-900 text-white"
+              : "border-slate-200 bg-white text-slate-600"
+          }`}
+        >
+          {mobileTreeMode ? "Rondas" : "Árbol"}
+        </button>
+      </div>
+
+      {/* Horizontal Bracket Tree (Desktop / Print / Mobile Tree Mode) & Full-Width Round Cards (Mobile Default) */}
+      <div
+        className={
+          mobileTreeMode
+            ? "bracket-scroll overflow-x-auto pb-4 print-expand"
+            : "md:bracket-scroll md:overflow-x-auto pb-2 md:pb-4 print-expand"
+        }
+      >
+        <div
+          className={
+            mobileTreeMode
+              ? "inline-flex items-stretch gap-6 md:gap-8 min-w-full px-1 py-2"
+              : "flex flex-col md:inline-flex md:flex-row md:items-stretch md:gap-8 md:min-w-full md:px-1 md:py-2"
+          }
+        >
           {bracket.rounds.map((round, rIdx) => {
             const isFirstRound = rIdx === 0;
             const isFinal = rIdx === bracket.rounds.length - 1;
+            const showOnMobile = mobileTreeMode || activeMobileTab === rIdx;
 
             return (
               <div
                 key={round.index}
-                className={`flex flex-col shrink-0 ${cardWidth}`}
+                className={`${
+                  showOnMobile ? "flex" : "hidden md:flex print:flex"
+                } flex-col shrink-0 ${
+                  mobileTreeMode ? cardWidth : responsiveCardWidth
+                }`}
               >
                 {/* Round Header */}
-                <div className="mb-4 flex items-center justify-between rounded-lg bg-white border border-slate-200 px-3 py-2 shadow-2xs">
+                <div
+                  className={`${
+                    mobileTreeMode ? "flex" : "hidden md:flex print:flex"
+                  } mb-4 items-center justify-between rounded-lg bg-white border border-slate-200 px-3 py-2 shadow-2xs`}
+                >
                   <span className="font-display font-bold uppercase tracking-wider text-sm text-slate-800">
                     {round.name}
                   </span>
@@ -235,7 +377,7 @@ export function BracketView({
                 </div>
 
                 {/* Matches Column */}
-                <div className="flex-1 flex flex-col justify-around gap-5">
+                <div className="flex-1 flex flex-col justify-around gap-3.5 md:gap-5">
                   {round.matches.map((match) => {
                     const pilot1 = match.pilot1Id
                       ? pilotsById[match.pilot1Id] ?? null
@@ -264,13 +406,21 @@ export function BracketView({
                           time2: draft.time2,
                           foul1: draft.foul1,
                           foul2: draft.foul2,
+                          dns1: draft.dns1,
+                          dns2: draft.dns2,
+                          dnf1: draft.dnf1,
+                          dnf2: draft.dnf2,
                           minTime: category.minTime,
                         })
                       : null;
 
                     const canSubmitDraft =
                       Boolean(previewEval?.winnerId) ||
-                      (parseRaceTime(draft.time1) !== null &&
+                      (!draft.dns1 &&
+                        !draft.dnf1 &&
+                        !draft.dns2 &&
+                        !draft.dnf2 &&
+                        parseRaceTime(draft.time1) !== null &&
                         parseRaceTime(draft.time2) !== null);
 
                     const isSlot1Selected =
@@ -290,6 +440,8 @@ export function BracketView({
                       savedTime: string | undefined,
                       savedBreakout: boolean | undefined,
                       savedFoul: boolean | undefined,
+                      savedDns: boolean | undefined,
+                      savedDnf: boolean | undefined,
                       isSelectedForSwap: boolean
                     ) => {
                       const isWinner =
@@ -307,10 +459,41 @@ export function BracketView({
                         lane === 1 ? draft.time1 : draft.time2;
                       const laneDraftFoul =
                         lane === 1 ? draft.foul1 : draft.foul2;
+                      const laneDraftDns =
+                        lane === 1 ? draft.dns1 : draft.dns2;
+                      const laneDraftDnf =
+                        lane === 1 ? draft.dnf1 : draft.dnf2;
                       const lanePreviewBreakout =
                         lane === 1
                           ? previewEval?.breakout1
                           : previewEval?.breakout2;
+                      const laneNoTime = laneDraftDns || laneDraftDnf;
+
+                      const toggleLaneStatus = (
+                        status: "foul" | "dns" | "dnf"
+                      ) => {
+                        if (lane === 1) {
+                          const nextFoul = status === "foul" ? !draft.foul1 : false;
+                          const nextDns = status === "dns" ? !draft.dns1 : false;
+                          const nextDnf = status === "dnf" ? !draft.dnf1 : false;
+                          updateDraft(match, {
+                            foul1: nextFoul,
+                            dns1: nextDns,
+                            dnf1: nextDnf,
+                            ...(nextDns || nextDnf ? { time1: "" } : {}),
+                          });
+                        } else {
+                          const nextFoul = status === "foul" ? !draft.foul2 : false;
+                          const nextDns = status === "dns" ? !draft.dns2 : false;
+                          const nextDnf = status === "dnf" ? !draft.dnf2 : false;
+                          updateDraft(match, {
+                            foul2: nextFoul,
+                            dns2: nextDns,
+                            dnf2: nextDnf,
+                            ...(nextDns || nextDnf ? { time2: "" } : {}),
+                          });
+                        }
+                      };
 
                       return (
                         <div
@@ -320,7 +503,9 @@ export function BracketView({
                             }
                           }}
                           className={`relative flex items-center gap-2 px-3 py-2.5 transition-colors ${
-                            lane === 1 ? "border-b border-slate-100" : ""
+                            lane === 1 && !showTimeEditor
+                              ? "border-b border-slate-100"
+                              : ""
                           } ${
                             isSelectedForSwap
                               ? "bg-amber-100 ring-2 ring-inset ring-amber-500"
@@ -329,11 +514,15 @@ export function BracketView({
                                 : (savedBreakout || savedFoul) &&
                                     !showTimeEditor
                                   ? "bg-orange-50/60"
-                                  : isHighlighted
-                                    ? "bg-red-50/80 ring-2 ring-inset ring-red-400"
-                                    : isClickableSwap
-                                      ? "bg-white hover:bg-amber-50 cursor-pointer"
-                                      : "bg-white"
+                                  : savedDnf && !showTimeEditor
+                                    ? "bg-amber-50/60"
+                                    : savedDns && !showTimeEditor
+                                      ? "bg-slate-100/80"
+                                      : isHighlighted
+                                        ? "bg-red-50/80 ring-2 ring-inset ring-red-400"
+                                        : isClickableSwap
+                                          ? "bg-white hover:bg-amber-50 cursor-pointer"
+                                          : "bg-white"
                           }`}
                         >
                           {/* Lane tag */}
@@ -386,60 +575,85 @@ export function BracketView({
                               {/* Right side: Inline Time Editor (Admin) OR Saved Time + Badges */}
                               {showTimeEditor ? (
                                 <div className="flex flex-col items-end gap-1 shrink-0 no-print">
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    maxLength={6}
+                                    disabled={laneNoTime}
+                                    value={laneNoTime ? "" : laneDraftTime}
+                                    onChange={(e) => {
+                                      const formatted = sanitizeRaceTimeInput(
+                                        e.target.value,
+                                        laneDraftTime
+                                      );
+                                      updateDraft(
+                                        match,
+                                        lane === 1
+                                          ? { time1: formatted }
+                                          : { time2: formatted }
+                                      );
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (
+                                        e.key === "Enter" &&
+                                        canSubmitDraft
+                                      ) {
+                                        e.preventDefault();
+                                        handleSubmitTimes(match);
+                                      }
+                                    }}
+                                    placeholder={
+                                      laneDraftDns
+                                        ? "NO LARGÓ"
+                                        : laneDraftDnf
+                                          ? "DNF"
+                                          : hasTimeLimit
+                                            ? category.minTime!.toFixed(3)
+                                            : "00.000"
+                                    }
+                                    aria-label={`Tiempo Carril ${lane}`}
+                                    className={`w-[86px] md:w-[82px] rounded-md border px-2 md:px-1.5 py-1.5 md:py-1 text-right font-mono text-base md:text-xs font-bold focus:outline-none disabled:bg-slate-100 disabled:text-slate-400 disabled:placeholder:text-[10px] ${
+                                      lanePreviewBreakout
+                                        ? "border-orange-500 bg-orange-50 text-orange-900 focus:ring-2 focus:ring-orange-300"
+                                        : "border-slate-300 bg-white text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
+                                    }`}
+                                  />
                                   <div className="flex items-center gap-1">
-                                    <div className="relative">
-                                      <input
-                                        type="text"
-                                        inputMode="decimal"
-                                        value={laneDraftTime}
-                                        onChange={(e) =>
-                                          updateDraft(
-                                            match,
-                                            lane === 1
-                                              ? { time1: e.target.value }
-                                              : { time2: e.target.value }
-                                          )
-                                        }
-                                        onKeyDown={(e) => {
-                                          if (
-                                            e.key === "Enter" &&
-                                            canSubmitDraft
-                                          ) {
-                                            e.preventDefault();
-                                            handleSubmitTimes(match);
-                                          }
-                                        }}
-                                        placeholder={
-                                          hasTimeLimit
-                                            ? category.minTime!.toFixed(2)
-                                            : "0.00"
-                                        }
-                                        aria-label={`Tiempo Carril ${lane}`}
-                                        className={`w-[68px] rounded-md border px-1.5 py-1 text-right font-mono text-xs font-bold focus:outline-none ${
-                                          lanePreviewBreakout
-                                            ? "border-orange-500 bg-orange-50 text-orange-900 focus:ring-2 focus:ring-orange-300"
-                                            : "border-slate-300 bg-white text-slate-900 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
-                                        }`}
-                                      />
-                                    </div>
                                     <button
                                       type="button"
-                                      onClick={() =>
-                                        updateDraft(
-                                          match,
-                                          lane === 1
-                                            ? { foul1: !draft.foul1 }
-                                            : { foul2: !draft.foul2 }
-                                        )
-                                      }
-                                      title="Marcar falsa largada (Rojo)"
-                                      className={`rounded-md border px-1.5 py-1 text-[10px] font-bold uppercase transition-colors ${
+                                      onClick={() => toggleLaneStatus("foul")}
+                                      title="Falsa largada (Rojo)"
+                                      className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase transition-colors ${
                                         laneDraftFoul
                                           ? "border-red-600 bg-red-600 text-white"
                                           : "border-slate-200 bg-slate-50 text-slate-500 hover:border-red-300 hover:text-red-600"
                                       }`}
                                     >
                                       R
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleLaneStatus("dns")}
+                                      title="No largó (DNS)"
+                                      className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase transition-colors ${
+                                        laneDraftDns
+                                          ? "border-slate-800 bg-slate-800 text-white"
+                                          : "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-400 hover:text-slate-800"
+                                      }`}
+                                    >
+                                      NL
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleLaneStatus("dnf")}
+                                      title="No finalizó (DNF)"
+                                      className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase transition-colors ${
+                                        laneDraftDnf
+                                          ? "border-amber-600 bg-amber-600 text-white"
+                                          : "border-slate-200 bg-slate-50 text-slate-500 hover:border-amber-400 hover:text-amber-700"
+                                      }`}
+                                    >
+                                      DNF
                                     </button>
                                   </div>
                                   {lanePreviewBreakout && (
@@ -457,7 +671,7 @@ export function BracketView({
                                 </div>
                               ) : (
                                 <div className="flex flex-col items-end gap-0.5 shrink-0">
-                                  {savedTime && (
+                                  {savedTime && !savedDns && !savedDnf && (
                                     <span
                                       className={`font-mono text-xs font-bold px-1.5 py-0.5 rounded ${
                                         isWinner
@@ -480,13 +694,25 @@ export function BracketView({
                                       ROJO
                                     </span>
                                   )}
+                                  {savedDns && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                                      NO LARGÓ
+                                    </span>
+                                  )}
+                                  {savedDnf && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-amber-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                                      DNF
+                                    </span>
+                                  )}
                                 </div>
                               )}
                             </>
                           ) : (
                             <div className="flex-1 flex items-center justify-between py-1">
                               <span className="text-xs font-medium italic text-slate-400">
-                                {match.isBye && isFirstRound
+                                {match.isBye &&
+                                ((lane === 2 && (pilot1 || !isFirstRound)) ||
+                                  (lane === 1 && !pilot1 && pilot2))
                                   ? "Pase libre (BYE)"
                                   : "A definir..."}
                               </span>
@@ -557,112 +783,125 @@ export function BracketView({
                             ) : null}
                           </div>
 
-                          {/* Lane 1 & Lane 2 */}
+                          {/* Lane 1 */}
                           {renderSlot(
                             1,
                             pilot1,
                             match.time1,
                             match.breakout1,
                             match.foul1,
+                            match.dns1,
+                            match.dnf1,
                             isSlot1Selected
                           )}
+
+                          {/* Admin Action Bar (En Pista / Definir) right between both pilots */}
+                          {showTimeEditor && (
+                            <div className="border-y border-slate-100 bg-slate-50/90 px-2.5 py-2 space-y-1.5 no-print">
+                              {/* Live evaluation preview line */}
+                              {previewEval &&
+                                previewEval.reason !== "incomplete" && (
+                                  <div
+                                    className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
+                                      previewEval.reason === "tie"
+                                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                        : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                    }`}
+                                  >
+                                    {previewEval.reason === "tie" ? (
+                                      "Empate exacto — ajustar tiempo para desempatar"
+                                    ) : (
+                                      <>
+                                        Avanza:{" "}
+                                        <strong>
+                                          #
+                                          {
+                                            pilotsById[previewEval.winnerId!]
+                                              ?.number
+                                          }{" "}
+                                          {
+                                            pilotsById[previewEval.winnerId!]
+                                              ?.name
+                                          }
+                                        </strong>
+                                        {previewEval.reason === "breakout"
+                                          ? " (rival se pasó)"
+                                          : previewEval.reason ===
+                                              "double_breakout"
+                                            ? " (ambos pasaron, más cerca del tope)"
+                                            : previewEval.reason === "dns"
+                                              ? " (rival no largó)"
+                                              : previewEval.reason === "dnf"
+                                                ? " (rival no finalizó / DNF)"
+                                                : previewEval.reason === "foul"
+                                                  ? " (rival rojo)"
+                                                  : " (mejor tiempo)"}
+                                      </>
+                                    )}
+                                  </div>
+                                )}
+
+                              <div className="flex items-center justify-between gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleLiveClick(match)}
+                                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                                    isLive
+                                      ? "bg-red-600 text-white hover:bg-red-700"
+                                      : "bg-white border border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-700"
+                                  }`}
+                                >
+                                  <Radio className="h-3 w-3" />
+                                  {isLive ? "Quitar" : "En Pista"}
+                                </button>
+
+                                <div className="flex items-center gap-1">
+                                  {match.winnerId && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditingFinishedIds((prev) => ({
+                                          ...prev,
+                                          [match.id]: false,
+                                        }))
+                                      }
+                                      className="rounded-md px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
+                                    >
+                                      Cancelar
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    disabled={!canSubmitDraft}
+                                    onClick={() => handleSubmitTimes(match)}
+                                    className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                  >
+                                    <Check className="h-3 w-3" />
+                                    Definir
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Lane 2 */}
                           {renderSlot(
                             2,
                             pilot2,
                             match.time2,
                             match.breakout2,
                             match.foul2,
+                            match.dns2,
+                            match.dnf2,
                             isSlot2Selected
                           )}
 
-                          {/* Admin Action Bar */}
-                          {mode === "admin" && !swapMode && bothReady && (
-                            <div className="border-t border-slate-100 bg-slate-50/90 px-2.5 py-2 space-y-1.5 no-print">
-                              {showTimeEditor ? (
-                                <>
-                                  {/* Live evaluation preview line */}
-                                  {previewEval &&
-                                    previewEval.reason !== "incomplete" && (
-                                      <div
-                                        className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
-                                          previewEval.reason === "tie"
-                                            ? "bg-amber-50 text-amber-800 border border-amber-200"
-                                            : "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                        }`}
-                                      >
-                                        {previewEval.reason === "tie" ? (
-                                          "Empate exacto — ajustar tiempo para desempatar"
-                                        ) : (
-                                          <>
-                                            Avanza:{" "}
-                                            <strong>
-                                              #
-                                              {
-                                                pilotsById[
-                                                  previewEval.winnerId!
-                                                ]?.number
-                                              }{" "}
-                                              {
-                                                pilotsById[
-                                                  previewEval.winnerId!
-                                                ]?.name
-                                              }
-                                            </strong>
-                                            {previewEval.reason === "breakout"
-                                              ? " (rival se pasó)"
-                                              : previewEval.reason ===
-                                                  "double_breakout"
-                                                ? " (ambos pasaron, más cerca del tope)"
-                                                : previewEval.reason === "foul"
-                                                  ? " (rival rojo)"
-                                                  : " (mejor tiempo)"}
-                                          </>
-                                        )}
-                                      </div>
-                                    )}
-
-                                  <div className="flex items-center justify-between gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleLiveClick(match)}
-                                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors ${
-                                        isLive
-                                          ? "bg-red-600 text-white hover:bg-red-700"
-                                          : "bg-white border border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-700"
-                                      }`}
-                                    >
-                                      <Radio className="h-3 w-3" />
-                                      {isLive ? "Quitar" : "En Pista"}
-                                    </button>
-
-                                    <div className="flex items-center gap-1">
-                                      {match.winnerId && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setEditingFinishedIds((prev) => ({
-                                              ...prev,
-                                              [match.id]: false,
-                                            }))
-                                          }
-                                          className="rounded-md px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
-                                        >
-                                          Cancelar
-                                        </button>
-                                      )}
-                                      <button
-                                        type="button"
-                                        disabled={!canSubmitDraft}
-                                        onClick={() => handleSubmitTimes(match)}
-                                        className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                      >
-                                        <Check className="h-3 w-3" />
-                                        Definir
-                                      </button>
-                                    </div>
-                                  </div>
-                                </>
-                              ) : (
+                          {/* Finished Match Admin Bar */}
+                          {mode === "admin" &&
+                            !swapMode &&
+                            bothReady &&
+                            !showTimeEditor && (
+                              <div className="border-t border-slate-100 bg-slate-50/90 px-2.5 py-2 no-print">
                                 <div className="flex items-center justify-between gap-1.5">
                                   <button
                                     type="button"
@@ -688,9 +927,8 @@ export function BracketView({
                                     Limpiar
                                   </button>
                                 </div>
-                              )}
-                            </div>
-                          )}
+                              </div>
+                            )}
                         </div>
                       </div>
                     );
@@ -701,7 +939,15 @@ export function BracketView({
           })}
 
           {/* Champion / Podium Column */}
-          <div className="flex flex-col justify-center shrink-0 w-[240px]">
+          <div
+            className={`${
+              mobileTreeMode || activeMobileTab === "podium"
+                ? "flex"
+                : "hidden md:flex print:flex"
+            } flex-col justify-center shrink-0 ${
+              mobileTreeMode ? "w-[240px]" : "w-full md:w-[240px]"
+            }`}
+          >
             <div className="mb-4 flex items-center justify-between rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
               <span className="font-display font-bold uppercase tracking-wider text-sm text-amber-900 flex items-center gap-1.5">
                 <Trophy className="h-4 w-4 text-amber-600" />

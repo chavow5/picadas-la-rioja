@@ -336,11 +336,11 @@ export function PublicPortal() {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm no-print">
         <div
-          className={`mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-3 ${
+          className={`mx-auto flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 sm:py-3 ${
             tvMode ? "max-w-[1800px]" : "max-w-7xl"
           }`}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <BrandLogo compact={tvMode} />
             <div className="hidden md:block h-8 w-px bg-slate-200" />
             <div className="hidden md:flex flex-col">
@@ -370,12 +370,12 @@ export function PublicPortal() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setAutoRefresh((v) => !v)}
               title="Actualización automática cada 5 segundos"
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 autoRefresh
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -397,24 +397,23 @@ export function PublicPortal() {
             <button
               type="button"
               onClick={() => setTvMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 tvMode
                   ? "border-red-200 bg-red-50 text-red-700"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">
-                {tvMode ? "Salir Modo TV" : "Modo Pantalla"}
-              </span>
+              <span>{tvMode ? "Salir Modo TV" : "Modo Pantalla"}</span>
             </button>
 
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:border-transparent sm:bg-slate-900 sm:px-3 sm:text-white sm:shadow-xs sm:hover:bg-slate-800 transition-colors"
             >
               <Settings className="h-3.5 w-3.5" />
-              <span>Gestión Interna</span>
+              <span className="sm:hidden">Admin</span>
+              <span className="hidden sm:inline">Gestión Interna</span>
             </Link>
           </div>
         </div>
@@ -422,87 +421,71 @@ export function PublicPortal() {
 
       {/* Main Content */}
       <main
-        className={`mx-auto w-full flex-1 px-4 py-6 space-y-6 ${
+        className={`mx-auto w-full flex-1 px-3 sm:px-4 py-3.5 sm:py-6 space-y-3.5 sm:space-y-6 ${
           tvMode ? "max-w-[1800px]" : "max-w-7xl"
         }`}
       >
-        {/* Mobile Event Info + Announcement Banner */}
-        <div className="space-y-3 no-print">
-          <div className="flex flex-wrap items-center justify-between gap-2 md:hidden rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <div>
-              <h1 className="text-sm font-bold text-slate-900">
-                {state.event.name}
-              </h1>
-              <p className="text-xs text-slate-500">
-                {state.event.date} · {state.event.location}
-              </p>
-            </div>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${eventStatusBadge.cls}`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${eventStatusBadge.dot}`}
-              />
-              {eventStatusBadge.label}
-            </span>
-          </div>
-
-          {state.event.announcement?.trim() && (
-            <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-sm text-amber-950 shadow-2xs">
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white shrink-0">
-                <Megaphone className="h-3.5 w-3.5" />
-                Llamado
-              </span>
-              <p className="font-semibold leading-snug truncate">
-                {state.event.announcement}
-              </p>
-            </div>
-          )}
-
-          {/* Active Live Category Bar */}
-          {liveCategory ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2 text-sm text-red-950 shadow-2xs">
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-80" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600" />
+        {/* Announcement & Live Category Banners */}
+        {(state.event.announcement?.trim() || liveCategory) && (
+          <div className="space-y-2.5 sm:space-y-3 no-print">
+            {state.event.announcement?.trim() && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3 sm:px-3.5 py-2 text-xs sm:text-sm text-amber-950 shadow-2xs">
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-white shrink-0">
+                  <Megaphone className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  Llamado
                 </span>
-                <span className="rounded-md bg-red-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
-                  En Vivo Ahora
-                </span>
-                <span className="font-bold uppercase tracking-tight">
-                  {liveCategory.discipline === "motos" ? "Motos" : "Autos"} ·{" "}
-                  {liveCategory.name}
-                </span>
+                <p className="font-semibold leading-snug truncate">
+                  {state.event.announcement}
+                </p>
               </div>
+            )}
 
-              {effectiveCategoryId !== liveCategory.id && (
-                <button
-                  type="button"
-                  onClick={jumpToLiveBracket}
-                  className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1 text-xs font-bold text-white hover:bg-red-700 transition-colors"
-                >
-                  Ver llave en vivo
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-500">
-              <Radio className="h-3.5 w-3.5 text-slate-400" />
-              <span>Esperando inicio de llave en vivo en pista</span>
-            </div>
-          )}
-        </div>
+            {liveCategory && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3 sm:px-3.5 py-2 text-xs sm:text-sm text-red-950 shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-80" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600" />
+                  </span>
+                  <span className="rounded-md bg-red-600 px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-white shrink-0">
+                    En Vivo
+                  </span>
+                  <span className="font-bold uppercase tracking-tight truncate">
+                    {liveCategory.discipline === "motos" ? "Motos" : "Autos"} ·{" "}
+                    {liveCategory.name}
+                  </span>
+                </div>
+
+                {effectiveCategoryId !== liveCategory.id && (
+                  <button
+                    type="button"
+                    onClick={jumpToLiveBracket}
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 sm:px-3 py-1 text-xs font-bold text-white hover:bg-red-700 transition-colors shrink-0"
+                  >
+                    Ver en vivo
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!liveCategory && (
+          <div className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-500 no-print">
+            <Radio className="h-3.5 w-3.5 text-slate-400" />
+            <span>Esperando inicio de llave en vivo en pista</span>
+          </div>
+        )}
 
         {/* Controls Bar: Discipline Tabs + Quick Pilot Number Finder */}
         <section
           id="explorar-categoria"
-          className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-4 no-print"
+          className="scroll-mt-20 sm:scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-2xs space-y-3 sm:space-y-4 no-print"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
             {/* Discipline Switcher */}
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 self-start">
+            <div className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto rounded-xl bg-slate-100 p-1 border border-slate-200/80 sm:self-start">
               <button
                 type="button"
                 onClick={() => {
@@ -510,19 +493,20 @@ export function PublicPortal() {
                   setDiscipline("autos");
                   setHighlightPilotId(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-all ${
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-2 text-sm font-bold transition-all ${
                   effectiveDiscipline === "autos"
                     ? "bg-white text-red-600 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Car className="h-4 w-4" />
-                <span>Categoría Autos</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                <Car className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">Autos</span>
+                <span className="hidden sm:inline">Categoría Autos</span>
+                <span className="rounded-full bg-slate-100 px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-slate-600">
                   {state.pilots.filter((p) => p.discipline === "autos").length}
                 </span>
                 {liveCategory?.discipline === "autos" && (
-                  <span className="h-2 w-2 rounded-full bg-red-600 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-red-600 animate-pulse shrink-0" />
                 )}
               </button>
 
@@ -533,19 +517,20 @@ export function PublicPortal() {
                   setDiscipline("motos");
                   setHighlightPilotId(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-all ${
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-2 text-sm font-bold transition-all ${
                   effectiveDiscipline === "motos"
                     ? "bg-white text-amber-700 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Bike className="h-4 w-4" />
-                <span>Categorías Motos</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                <Bike className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">Motos</span>
+                <span className="hidden sm:inline">Categorías Motos</span>
+                <span className="rounded-full bg-slate-100 px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-slate-600">
                   {state.pilots.filter((p) => p.discipline === "motos").length}
                 </span>
                 {liveCategory?.discipline === "motos" && (
-                  <span className="h-2 w-2 rounded-full bg-red-600 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-red-600 animate-pulse shrink-0" />
                 )}
               </button>
             </div>
@@ -558,8 +543,8 @@ export function PublicPortal() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar piloto por #número o nombre..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-8 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/15"
+                  placeholder="Buscar piloto por # o nombre..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-8 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/15"
                 />
                 {searchQuery && (
                   <button
@@ -605,8 +590,8 @@ export function PublicPortal() {
             )}
           </div>
 
-          {/* Category Selector Pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          {/* Category Selector Pills (1 horizontal swipeable row on mobile, wrapped on sm+) */}
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center gap-2 pt-2 border-t border-slate-100 -mx-3 px-3 sm:mx-0 sm:px-0">
             {activeCategories.map((cat) => {
               const count = state.pilots.filter(
                 (p) => p.categoryId === cat.id
@@ -625,7 +610,7 @@ export function PublicPortal() {
                     setSelectedCategoryId(cat.id);
                     setHighlightPilotId(null);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 sm:gap-2 shrink-0 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
                     isSelected
                       ? effectiveDiscipline === "motos"
                         ? "border-amber-500 bg-amber-50 text-amber-900 shadow-2xs"
@@ -677,11 +662,11 @@ export function PublicPortal() {
         {selectedCategory && (
           <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden print-expand">
             {/* Category Header Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/70 px-5 py-4 no-print">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 bg-slate-50/70 px-3.5 py-3 sm:px-5 sm:py-4 no-print">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                    className={`hidden sm:inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                       selectedCategory.discipline === "motos"
                         ? "bg-amber-100 text-amber-900"
                         : "bg-red-100 text-red-800"
@@ -694,11 +679,11 @@ export function PublicPortal() {
                     )}
                     {selectedCategory.discipline === "motos" ? "Motos" : "Autos"}
                   </span>
-                  <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-slate-900">
+                  <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-slate-900">
                     {selectedCategory.name}
                   </h2>
                   {liveCategory?.id === selectedCategory.id && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-white">
                       <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
@@ -708,26 +693,26 @@ export function PublicPortal() {
                   )}
                   {selectedCategory.minTime != null &&
                   selectedCategory.minTime > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-orange-800">
-                      <Timer className="h-3.5 w-3.5" />
-                      Tope: {selectedCategory.minTime.toFixed(2)}s (menor = se
-                      pasó)
+                    <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-orange-800">
+                      <Timer className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                      <span>Tope: {selectedCategory.minTime.toFixed(2)}s</span>
+                      <span className="hidden sm:inline">(menor = se pasó)</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                       <Timer className="h-3.5 w-3.5 text-slate-400" />
                       Sin tope (Libre)
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                   {selectedCategoryPilots.length}{" "}
                   {selectedCategoryPilots.length === 1
-                    ? "piloto inscripto"
-                    : "pilotos inscriptos"}
+                    ? "piloto"
+                    : "pilotos"}
                   {selectedBracket
-                    ? ` · Llave activa de ${selectedBracket.size} lugares`
-                    : " · Llave aún no sorteada"}
+                    ? ` · Llave de ${selectedBracket.size}`
+                    : " · Pendiente de sorteo"}
                 </p>
               </div>
 
@@ -774,7 +759,7 @@ export function PublicPortal() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Imprimir
@@ -784,7 +769,7 @@ export function PublicPortal() {
             </div>
 
             {/* Body */}
-            <div className="p-5">
+            <div className="p-3 sm:p-5">
               {activeTab === "bracket" ? (
                 selectedBracket ? (
                   <BracketView
@@ -1038,7 +1023,9 @@ export function PublicPortal() {
                     won: boolean,
                     time: string | undefined,
                     breakout: boolean | undefined,
-                    foul: boolean | undefined
+                    foul: boolean | undefined,
+                    dns: boolean | undefined,
+                    dnf: boolean | undefined
                   ) => (
                     <div
                       className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 ${
@@ -1046,7 +1033,11 @@ export function PublicPortal() {
                           ? "bg-emerald-50 border border-emerald-200/90"
                           : breakout || foul
                             ? "bg-orange-50/70 border border-orange-200/70"
-                            : "bg-slate-50/80 border border-slate-100"
+                            : dnf
+                              ? "bg-amber-50/70 border border-amber-200/70"
+                              : dns
+                                ? "bg-slate-100/80 border border-slate-200"
+                                : "bg-slate-50/80 border border-slate-100"
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -1111,6 +1102,16 @@ export function PublicPortal() {
                             ROJO
                           </span>
                         )}
+                        {dns && (
+                          <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                            NO LARGÓ
+                          </span>
+                        )}
+                        {dnf && (
+                          <span className="rounded bg-amber-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                            DNF
+                          </span>
+                        )}
                       </div>
                     </div>
                   );
@@ -1170,7 +1171,9 @@ export function PublicPortal() {
                           p1Won,
                           run.match.time1,
                           run.match.breakout1,
-                          run.match.foul1
+                          run.match.foul1,
+                          run.match.dns1,
+                          run.match.dnf1
                         )}
                         {renderRecentLane(
                           2,
@@ -1178,7 +1181,9 @@ export function PublicPortal() {
                           p2Won,
                           run.match.time2,
                           run.match.breakout2,
-                          run.match.foul2
+                          run.match.foul2,
+                          run.match.dns2,
+                          run.match.dnf2
                         )}
                       </div>
                     </div>

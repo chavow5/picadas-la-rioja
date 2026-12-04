@@ -27,6 +27,16 @@ body {
   font-family: var(--font-display);
 }
 
+/* Hide scrollbars cleanly for mobile horizontal pill rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Subtle checkered pattern for motorsport header accents */
 .checkered-strip {
   background-image:
