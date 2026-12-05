@@ -1,4 +1,10 @@
-import type { Bracket, BracketRound, Match, Pilot } from "@/types/racing";
+import type {
+  Bracket,
+  BracketRound,
+  Discipline,
+  Match,
+  Pilot,
+} from "@/types/racing";
 
 /**
  * Sanitizes live race time input:
@@ -91,6 +97,7 @@ export function evaluateMatchTimes(params: {
   dnf1?: boolean;
   dnf2?: boolean;
   minTime?: number | null;
+  isFinal?: boolean;
 }): MatchEvaluation {
   const {
     pilot1Id,
@@ -104,6 +111,7 @@ export function evaluateMatchTimes(params: {
     dnf1,
     dnf2,
     minTime,
+    isFinal = false,
   } = params;
   const t1 = dns1 || dnf1 ? null : parseRaceTime(time1);
   const t2 = dns2 || dnf2 ? null : parseRaceTime(time2);
@@ -147,8 +155,13 @@ export function evaluateMatchTimes(params: {
     return { winnerId: pilot1Id, breakout1, breakout2, reason: "breakout" };
   }
 
-  // Double breakout: standard drag racing rule -> closest to the cutoff (higher time) wins
+  // Double breakout:
+  // - In the Final: both pilots drop out of the class -> no winner from Final (previous round moves up)
+  // - In earlier rounds: closest to cutoff (higher time) advances so the bracket continues
   if (breakout1 && breakout2) {
+    if (isFinal) {
+      return { winnerId: null, breakout1, breakout2, reason: "double_breakout" };
+    }
     if (t1 > t2) {
       return { winnerId: pilot1Id, breakout1, breakout2, reason: "double_breakout" };
     }
@@ -196,13 +209,61 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-function comparePilotNumbers(a: Pilot, b: Pilot): number {
+export function comparePilotNumbers(a: Pilot, b: Pilot): number {
   const numA = parseInt(a.number.replace(/\D/g, ""), 10);
   const numB = parseInt(b.number.replace(/\D/g, ""), 10);
   if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
     return numA - numB;
   }
   return a.number.localeCompare(b.number, "es");
+}
+
+/**
+ * Finds registered pilots matching a typed racing number (e.g. "7" matches "07").
+ * Prioritizes exact matches and the preferred discipline when numbers collide.
+ */
+export function findPilotsByNumber(
+  pilots: Pilot[],
+  rawNumber: string,
+  preferredDiscipline?: Discipline
+): Pilot[] {
+  const q = rawNumber.trim().replace(/^#/, "");
+  if (!q) return [];
+  const qLower = q.toLowerCase();
+  const qNumeric = /^\d+$/.test(q) ? parseInt(q, 10) : Number.NaN;
+
+  const matches = pilots.filter((p) => {
+    const pClean = p.number.trim();
+    if (pClean.toLowerCase() === qLower) return true;
+    if (!Number.isNaN(qNumeric) && /^\d+$/.test(pClean)) {
+      return parseInt(pClean, 10) === qNumeric;
+    }
+    return false;
+  });
+
+  return matches.sort((a, b) => {
+    if (preferredDiscipline && a.discipline !== b.discipline) {
+      return a.discipline === preferredDiscipline ? -1 : 1;
+    }
+    const aExact = a.number.trim().toLowerCase() === qLower ? 0 : 1;
+    const bExact = b.number.trim().toLowerCase() === qLower ? 0 : 1;
+    if (aExact !== bExact) return aExact - bExact;
+    return a.name.localeCompare(b.name, "es");
+  });
+}
+
+export function resetMatchResultFields(match: Match): void {
+  match.time1 = "";
+  match.time2 = "";
+  match.breakout1 = false;
+  match.breakout2 = false;
+  match.foul1 = false;
+  match.foul2 = false;
+  match.dns1 = false;
+  match.dns2 = false;
+  match.dnf1 = false;
+  match.dnf2 = false;
+  match.finishedAt = undefined;
 }
 
 /**
@@ -249,11 +310,10 @@ export function generateBracket(
   pilots: Pilot[],
   mode: "random" | "seeded" = "random"
 ): Bracket {
-  const usablePilots = pilots.slice(0, 32);
   const ordered =
     mode === "random"
-      ? shuffleArray(usablePilots)
-      : [...usablePilots].sort(comparePilotNumbers);
+      ? shuffleArray(pilots)
+      : [...pilots].sort(comparePilotNumbers);
 
   const entrantCounts: number[] = [];
   let remaining = Math.max(2, ordered.length);
@@ -318,7 +378,7 @@ export function generateBracket(
  * Evaluates Round 1 BYEs, restores structural BYE flags for odd later rounds,
  * and advances any lone Round 1 pilot automatically into Round 2.
  */
-export function resolveRoundOneByes(bracket: Bracket): Bracket {
+function resolveRoundOneByes(bracket: Bracket): Bracket {
   const cloned = structuredClone(bracket);
   const round0 = cloned.rounds[0];
   if (!round0) return cloned;
@@ -420,7 +480,6 @@ export function setMatchWinner(
     return cloned;
   }
 
-  const previousWinner = match.winnerId;
   match.winnerId = winnerId;
   match.status = winnerId ? "finished" : "pending";
   if (winnerId && !match.isBye) {
@@ -454,17 +513,7 @@ export function setMatchWinner(
     if (nextMatch.isBye) {
       nextMatch.winnerId = currentPilotToPlace;
       nextMatch.status = currentPilotToPlace ? "finished" : "pending";
-      nextMatch.time1 = "";
-      nextMatch.time2 = "";
-      nextMatch.breakout1 = false;
-      nextMatch.breakout2 = false;
-      nextMatch.foul1 = false;
-      nextMatch.foul2 = false;
-      nextMatch.dns1 = false;
-      nextMatch.dns2 = false;
-      nextMatch.dnf1 = false;
-      nextMatch.dnf2 = false;
-      nextMatch.finishedAt = undefined;
+      resetMatchResultFields(nextMatch);
 
       if (prevSlotPilot === currentPilotToPlace) {
         break;
@@ -475,26 +524,16 @@ export function setMatchWinner(
       continue;
     }
 
-    // If the slot changed and that match already had a recorded winner, reset downstream
+    // If the slot changed and that match had a winner or was live, reset it
     if (
       prevSlotPilot !== currentPilotToPlace &&
-      (nextMatch.winnerId === prevSlotPilot ||
-        (previousWinner && nextMatch.winnerId === previousWinner) ||
-        nextMatch.winnerId !== null)
+      (nextMatch.winnerId !== null || nextMatch.status === "live")
     ) {
+      const hadWinner = nextMatch.winnerId !== null;
       nextMatch.winnerId = null;
       nextMatch.status = "pending";
-      nextMatch.time1 = "";
-      nextMatch.time2 = "";
-      nextMatch.breakout1 = false;
-      nextMatch.breakout2 = false;
-      nextMatch.foul1 = false;
-      nextMatch.foul2 = false;
-      nextMatch.dns1 = false;
-      nextMatch.dns2 = false;
-      nextMatch.dnf1 = false;
-      nextMatch.dnf2 = false;
-      nextMatch.finishedAt = undefined;
+      resetMatchResultFields(nextMatch);
+      if (!hadWinner) break;
       currentPilotToPlace = null;
       currentRound = nextRoundIndex;
       currentMatchIndex = nextMatchIndex;
@@ -528,11 +567,13 @@ export function recordMatchResult(
 ): Bracket {
   let working = structuredClone(bracket);
   let targetMatch: Match | null = null;
+  let targetRoundIdx = -1;
 
-  for (const round of working.rounds) {
-    for (const m of round.matches) {
+  for (let r = 0; r < working.rounds.length; r++) {
+    for (const m of working.rounds[r].matches) {
       if (m.id === matchId) {
         targetMatch = m;
+        targetRoundIdx = r;
         break;
       }
     }
@@ -540,6 +581,7 @@ export function recordMatchResult(
   }
 
   if (!targetMatch) return working;
+  const isFinal = targetRoundIdx === working.rounds.length - 1;
 
   const dns1 = Boolean(payload.dns1);
   const dns2 = Boolean(payload.dns2);
@@ -582,13 +624,25 @@ export function recordMatchResult(
     dnf1: targetMatch.dnf1,
     dnf2: targetMatch.dnf2,
     minTime: payload.minTime,
+    isFinal,
   });
+
+  const isFinalDoubleBreakout =
+    isFinal && evaluation.reason === "double_breakout";
 
   targetMatch.breakout1 = evaluation.breakout1;
   targetMatch.breakout2 = evaluation.breakout2;
-  targetMatch.finishedAt = evaluation.winnerId
-    ? new Date().toISOString()
-    : undefined;
+  targetMatch.finishedAt =
+    evaluation.winnerId || isFinalDoubleBreakout
+      ? new Date().toISOString()
+      : undefined;
+
+  if (isFinalDoubleBreakout) {
+    targetMatch.winnerId = null;
+    targetMatch.status = "finished";
+    working.updatedAt = new Date().toISOString();
+    return working;
+  }
 
   // Propagate winner (or clear winner if incomplete/tie)
   working = setMatchWinner(working, matchId, evaluation.winnerId);
@@ -603,17 +657,7 @@ export function clearMatchResult(bracket: Bracket, matchId: string): Bracket {
   for (const round of working.rounds) {
     for (const m of round.matches) {
       if (m.id === matchId) {
-        m.time1 = "";
-        m.time2 = "";
-        m.breakout1 = false;
-        m.breakout2 = false;
-        m.foul1 = false;
-        m.foul2 = false;
-        m.dns1 = false;
-        m.dns2 = false;
-        m.dnf1 = false;
-        m.dnf2 = false;
-        m.finishedAt = undefined;
+        resetMatchResultFields(m);
       }
     }
   }
@@ -621,26 +665,23 @@ export function clearMatchResult(bracket: Bracket, matchId: string): Bracket {
 }
 
 /**
- * Updates match times or live status.
+ * Updates a match's live/pending/finished status.
  */
-export function updateMatchDetails(
+export function setMatchStatus(
   bracket: Bracket,
   matchId: string,
-  updates: { time1?: string; time2?: string; status?: Match["status"] }
+  status: Match["status"],
+  onlyIfPending = false
 ): Bracket {
   const cloned = structuredClone(bracket);
 
   for (const round of cloned.rounds) {
     for (const match of round.matches) {
       if (match.id === matchId) {
-        if (updates.time1 !== undefined) match.time1 = updates.time1;
-        if (updates.time2 !== undefined) match.time2 = updates.time2;
-        if (updates.status !== undefined) {
-          match.status = updates.status;
-          if (updates.status !== "finished" && !match.isBye) {
-            // Keep existing winner only if finished; if set back to live/pending we leave winner untouched unless cleared explicitly
-          }
+        if (onlyIfPending && (match.winnerId || match.status !== "pending")) {
+          return cloned;
         }
+        match.status = status;
       }
     }
   }
@@ -678,17 +719,7 @@ export function swapRoundOneSlots(
   for (let r = 0; r < cloned.rounds.length; r++) {
     for (const m of cloned.rounds[r].matches) {
       m.winnerId = null;
-      m.time1 = "";
-      m.time2 = "";
-      m.breakout1 = false;
-      m.breakout2 = false;
-      m.foul1 = false;
-      m.foul2 = false;
-      m.dns1 = false;
-      m.dns2 = false;
-      m.dnf1 = false;
-      m.dnf2 = false;
-      m.finishedAt = undefined;
+      resetMatchResultFields(m);
       m.status = "pending";
       m.isBye = false;
       if (r > 0) {
@@ -703,26 +734,343 @@ export function swapRoundOneSlots(
 }
 
 /**
- * Gets the champion and runner-up IDs if the final match has been decided.
+ * Returns all pilot IDs currently placed anywhere in the bracket.
  */
-export function getBracketPodium(bracket: Bracket | undefined): {
-  championId: string | null;
-  runnerUpId: string | null;
-} {
+export function getBracketPilotIds(bracket: Bracket | undefined): Set<string> {
+  const ids = new Set<string>();
+  if (!bracket) return ids;
+  for (const round of bracket.rounds) {
+    for (const m of round.matches) {
+      if (m.pilot1Id) ids.add(m.pilot1Id);
+      if (m.pilot2Id) ids.add(m.pilot2Id);
+    }
+  }
+  return ids;
+}
+
+function countRoundZeroPilots(bracket: Bracket): number {
+  const round0 = bracket.rounds[0];
+  if (!round0) return 0;
+  let total = 0;
+  for (const m of round0.matches) {
+    if (m.pilot1Id) total++;
+    if (m.pilot2Id) total++;
+  }
+  return total;
+}
+
+/**
+ * Inserts a late-arriving pilot into an existing bracket:
+ * - Fills an open Round 1 BYE/empty slot in place when routing does not change.
+ * - Otherwise preserves all Round 1 pairings/results and rebuilds Round 2+
+ *   (only allowed before any non-BYE Round 2+ match is live or finished).
+ */
+export function addPilotToBracket(bracket: Bracket, pilotId: string): Bracket {
+  const round0Original = bracket.rounds[0];
+  if (!round0Original) {
+    throw new Error("Llave inválida");
+  }
+  if (getBracketPilotIds(bracket).has(pilotId)) {
+    throw new Error("Este piloto ya está incluido en la llave");
+  }
+
+  let cloned = structuredClone(bracket);
+  const round0 = cloned.rounds[0];
+
+  const openMatch = round0.matches.find(
+    (m) =>
+      (!m.pilot1Id || !m.pilot2Id) &&
+      (m.isBye || (!m.winnerId && m.status !== "live"))
+  );
+
+  const lastRound0Idx = round0.matches.length - 1;
+  const round1 = cloned.rounds[1];
+  const routingChanges = Boolean(
+    openMatch &&
+      openMatch.matchIndex === lastRound0Idx &&
+      openMatch.isBye &&
+      round0.matches.length >= 3 &&
+      round1?.matches[round1.matches.length - 1]?.isBye === true
+  );
+
+  // Fast path: fill an open Round 1 slot without altering tree structure or routing
+  if (openMatch && !routingChanges) {
+    // Ensure the downstream non-BYE match fed by this slot has not started/finished
+    let r = 0;
+    let mIdx = openMatch.matchIndex;
+    while (r + 1 < cloned.rounds.length) {
+      const target = getNextMatchTarget(cloned, r, mIdx);
+      if (!target) break;
+      const nextMatch =
+        cloned.rounds[target.nextRoundIndex].matches[target.nextMatchIndex];
+      if (!nextMatch) break;
+      if (!nextMatch.isBye) {
+        if (nextMatch.winnerId !== null || nextMatch.status === "live") {
+          throw new Error(
+            "El piloto con pase libre ya corrió o está en pista en la siguiente ronda"
+          );
+        }
+        break;
+      }
+      r = target.nextRoundIndex;
+      mIdx = target.nextMatchIndex;
+    }
+
+    const hadOnePilot = Boolean(openMatch.pilot1Id) !== Boolean(openMatch.pilot2Id);
+    if (openMatch.winnerId) {
+      cloned = setMatchWinner(cloned, openMatch.id, null);
+    }
+    const targetMatch = cloned.rounds[0].matches[openMatch.matchIndex];
+    if (!targetMatch.pilot1Id) targetMatch.pilot1Id = pilotId;
+    else targetMatch.pilot2Id = pilotId;
+
+    if (hadOnePilot) {
+      targetMatch.isBye = false;
+      targetMatch.winnerId = null;
+      targetMatch.status = "pending";
+      resetMatchResultFields(targetMatch);
+    } else {
+      targetMatch.isBye = true;
+      cloned = setMatchWinner(cloned, targetMatch.id, pilotId);
+    }
+
+    cloned.size = countRoundZeroPilots(cloned);
+    cloned.updatedAt = new Date().toISOString();
+    return cloned;
+  }
+
+  // Structural update (new Round 1 match or BYE-swap routing change): require Round 2+ untouched
+  for (let r = 1; r < cloned.rounds.length; r++) {
+    for (const m of cloned.rounds[r].matches) {
+      if (!m.isBye && (m.winnerId !== null || m.status === "live")) {
+        throw new Error(
+          "No se puede agregar un piloto porque ya hay cruces corridos o en pista en rondas siguientes"
+        );
+      }
+    }
+  }
+
+  if (openMatch) {
+    if (!openMatch.pilot1Id) openMatch.pilot1Id = pilotId;
+    else openMatch.pilot2Id = pilotId;
+    openMatch.isBye = false;
+    openMatch.winnerId = null;
+    openMatch.status = "pending";
+    resetMatchResultFields(openMatch);
+  } else {
+    const newIndex = round0.matches.length;
+    round0.matches.push({
+      id: `${cloned.categoryId}-r0-m${newIndex}`,
+      roundIndex: 0,
+      matchIndex: newIndex,
+      pilot1Id: pilotId,
+      pilot2Id: null,
+      winnerId: null,
+      time1: "",
+      time2: "",
+      isBye: true,
+      status: "pending",
+    });
+  }
+
+  // Rebuild empty rounds 1..N from the new Round 1 match count
+  const laterEntrantCounts: number[] = [];
+  let remaining = round0.matches.length;
+  while (remaining > 1) {
+    laterEntrantCounts.push(remaining);
+    remaining = Math.ceil(remaining / 2);
+  }
+
+  const totalRounds = 1 + laterEntrantCounts.length;
+  round0.name = getRoundName(0, totalRounds);
+  cloned.rounds = [round0];
+
+  for (let i = 0; i < laterEntrantCounts.length; i++) {
+    const r = i + 1;
+    const entrants = laterEntrantCounts[i];
+    const matchCount = Math.ceil(entrants / 2);
+    const hasOddBye = entrants % 2 === 1;
+    const matches: Match[] = [];
+
+    for (let m = 0; m < matchCount; m++) {
+      matches.push({
+        id: `${cloned.categoryId}-r${r}-m${m}`,
+        roundIndex: r,
+        matchIndex: m,
+        pilot1Id: null,
+        pilot2Id: null,
+        winnerId: null,
+        time1: "",
+        time2: "",
+        isBye: hasOddBye && m === matchCount - 1,
+        status: "pending",
+      });
+    }
+
+    cloned.rounds.push({
+      index: r,
+      name: getRoundName(r, totalRounds),
+      matches,
+    });
+  }
+
+  cloned.size = countRoundZeroPilots(cloned);
+  let rebuilt = resolveRoundOneByes(cloned);
+
+  // Re-propagate winners of Round 1 matches that were already decided
+  for (const m of rebuilt.rounds[0].matches) {
+    if (!m.isBye && m.winnerId) {
+      rebuilt = setMatchWinner(rebuilt, m.id, m.winnerId);
+    }
+  }
+
+  return rebuilt;
+}
+
+export interface StandingEntry {
+  position: 1 | 2 | 3 | 4;
+  pilotId: string;
+  roundName: string;
+  time?: string;
+  promotedByBreakout: boolean;
+}
+
+export interface BreakoutDisqualification {
+  pilotId: string;
+  roundName: string;
+  time?: string;
+}
+
+export interface BracketStandings {
+  finished: boolean;
+  places: StandingEntry[];
+  disqualified: BreakoutDisqualification[];
+}
+
+/**
+ * Computes automatic Top-4 standings (1° to 4°) once the Final is finished:
+ * - Ranked by round reached, then clean valid time ascending (clean < foul < DNF < DNS).
+ * - Pilots who broke out ("se cayeron de tiempo") in their deciding run lose their podium
+ *   spot, promoting valid pilots from earlier rounds (including both finalists on double breakout).
+ */
+export function getBracketStandings(
+  bracket: Bracket | undefined
+): BracketStandings {
   if (!bracket || bracket.rounds.length === 0) {
-    return { championId: null, runnerUpId: null };
+    return { finished: false, places: [], disqualified: [] };
   }
-  const finalRound = bracket.rounds[bracket.rounds.length - 1];
-  const finalMatch = finalRound?.matches[0];
-  if (!finalMatch || !finalMatch.winnerId) {
-    return { championId: null, runnerUpId: null };
+  const finalIdx = bracket.rounds.length - 1;
+  const finalMatch = bracket.rounds[finalIdx]?.matches[0];
+  if (!finalMatch || finalMatch.status !== "finished") {
+    return { finished: false, places: [], disqualified: [] };
   }
 
-  const championId = finalMatch.winnerId;
-  const runnerUpId =
-    finalMatch.pilot1Id === championId
-      ? finalMatch.pilot2Id
-      : finalMatch.pilot1Id;
+  interface PilotRunRecord {
+    pilotId: string;
+    roundIndex: number;
+    roundName: string;
+    matchIndex: number;
+    won: boolean;
+    time?: string;
+    parsedTime: number | null;
+    breakout: boolean;
+    penaltyRank: number; // 0 = clean with time, 1 = foul, 2 = dnf, 3 = dns, 4 = clean without time
+  }
 
-  return { championId, runnerUpId };
+  const lastRunByPilot = new Map<string, PilotRunRecord>();
+
+  for (let r = 0; r < bracket.rounds.length; r++) {
+    const round = bracket.rounds[r];
+    for (const m of round.matches) {
+      if (m.isBye || m.status !== "finished") continue;
+
+      const lanes = [
+        {
+          pilotId: m.pilot1Id,
+          time: m.time1,
+          breakout: Boolean(m.breakout1),
+          foul: Boolean(m.foul1),
+          dnf: Boolean(m.dnf1),
+          dns: Boolean(m.dns1),
+        },
+        {
+          pilotId: m.pilot2Id,
+          time: m.time2,
+          breakout: Boolean(m.breakout2),
+          foul: Boolean(m.foul2),
+          dnf: Boolean(m.dnf2),
+          dns: Boolean(m.dns2),
+        },
+      ];
+
+      for (const lane of lanes) {
+        if (!lane.pilotId) continue;
+        const parsedTime =
+          lane.dns || lane.dnf ? null : parseRaceTime(lane.time);
+        const penaltyRank = lane.dns
+          ? 3
+          : lane.dnf
+            ? 2
+            : lane.foul
+              ? 1
+              : parsedTime !== null
+                ? 0
+                : 4;
+
+        lastRunByPilot.set(lane.pilotId, {
+          pilotId: lane.pilotId,
+          roundIndex: r,
+          roundName: round.name,
+          matchIndex: m.matchIndex,
+          won: m.winnerId === lane.pilotId,
+          time: lane.time || undefined,
+          parsedTime,
+          breakout: lane.breakout,
+          penaltyRank,
+        });
+      }
+    }
+  }
+
+  const disqualifiedRecords: PilotRunRecord[] = [];
+  const eligibleRecords: PilotRunRecord[] = [];
+
+  for (const rec of lastRunByPilot.values()) {
+    if (rec.breakout) disqualifiedRecords.push(rec);
+    else eligibleRecords.push(rec);
+  }
+
+  disqualifiedRecords.sort((a, b) => {
+    if (b.roundIndex !== a.roundIndex) return b.roundIndex - a.roundIndex;
+    return (b.parsedTime ?? 0) - (a.parsedTime ?? 0);
+  });
+
+  eligibleRecords.sort((a, b) => {
+    const tierA = a.roundIndex === finalIdx && a.won ? finalIdx + 1 : a.roundIndex;
+    const tierB = b.roundIndex === finalIdx && b.won ? finalIdx + 1 : b.roundIndex;
+    if (tierB !== tierA) return tierB - tierA;
+    if (a.penaltyRank !== b.penaltyRank) return a.penaltyRank - b.penaltyRank;
+    if (a.parsedTime !== null && b.parsedTime !== null && a.parsedTime !== b.parsedTime) {
+      return a.parsedTime - b.parsedTime;
+    }
+    return a.matchIndex - b.matchIndex;
+  });
+
+  const places: StandingEntry[] = eligibleRecords.slice(0, 4).map((rec, i) => ({
+    position: (i + 1) as 1 | 2 | 3 | 4,
+    pilotId: rec.pilotId,
+    roundName: rec.roundName,
+    time: rec.time,
+    promotedByBreakout:
+      !(rec.roundIndex === finalIdx && rec.won) &&
+      disqualifiedRecords.some((d) => d.roundIndex > rec.roundIndex),
+  }));
+
+  const disqualified: BreakoutDisqualification[] = disqualifiedRecords.map((d) => ({
+    pilotId: d.pilotId,
+    roundName: d.roundName,
+    time: d.time,
+  }));
+
+  return { finished: true, places, disqualified };
 }

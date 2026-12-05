@@ -1,0 +1,163 @@
+rules_version = '2';
+
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: picadas
+// Document ID: live (single public scoreboard document — NO PII, NO secrets)
+// Fields:
+//   - event: map (required, exact keys: name, date, location, status, announcement, liveCategoryId)
+//       - name: string (1..120 chars)
+//       - date: string (0..32 chars)
+//       - location: string (0..160 chars)
+//       - status: string ('inscripciones' | 'en_vivo' | 'finalizado')
+//       - announcement: string (0..300 chars)
+//       - liveCategoryId: null | string (<= 80 chars)
+//   - categories: list (required, <= 50 items)
+//   - pilots: list (required, <= 500 items)
+//   - brackets: map (required, <= 50 keys)
+//   - freeRuns: list (required, <= 500 items)
+//   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+//   - writeNonce: string (required, '^write-[a-f0-9]{16,48}$', must change on every update)
+//
+// Collection: admin_auth
+// Document ID: session (write-only authorization proof, NEVER readable)
+// Fields:
+//   - password: string (required, must equal adminPassword())
+//   - nonce: string (required, '^(verify|write)-[a-f0-9]{16,48}$')
+//   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // CONTRASEÑA DE ADMINISTRADOR (texto plano — mantener igual a src/lib/admin-config.ts)
+    // Si la cambiás, ejecutá: npx -y firebase-tools@latest deploy --only firestore:rules
+    // ========================================================================
+    function adminPassword() {
+      return 'picadaslarioja';
+    }
+
+    // ========================================================================
+    // Helper Functions
+    // ========================================================================
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isValidWriteNonce(nonce) {
+      return nonce is string && nonce.matches('^write-[a-f0-9]{16,48}$');
+    }
+
+    function isValidSessionNonce(nonce) {
+      return nonce is string && nonce.matches('^(verify|write)-[a-f0-9]{16,48}$');
+    }
+
+    // ========================================================================
+    // Domain Validators (called in BOTH create and update)
+    // ========================================================================
+    function isValidAdminAuth(data) {
+      return hasOnlyAllowedFields(['password', 'nonce', 'updatedAt']) &&
+        hasRequiredFields(['password', 'nonce', 'updatedAt']) &&
+        data.password is string &&
+        data.password.size() <= 128 &&
+        data.password == adminPassword() &&
+        isValidSessionNonce(data.nonce) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidEvent(ev) {
+      return ev is map &&
+        ev.keys().hasOnly(['name', 'date', 'location', 'status', 'announcement', 'liveCategoryId']) &&
+        ev.keys().hasAll(['name', 'date', 'location', 'status', 'announcement', 'liveCategoryId']) &&
+        ev.name is string && ev.name.size() >= 1 && ev.name.size() <= 120 &&
+        ev.date is string && ev.date.size() <= 32 &&
+        ev.location is string && ev.location.size() <= 160 &&
+        ev.status in ['inscripciones', 'en_vivo', 'finalizado'] &&
+        ev.announcement is string && ev.announcement.size() <= 300 &&
+        (ev.liveCategoryId == null || (ev.liveCategoryId is string && ev.liveCategoryId.size() <= 80));
+    }
+
+    function isValidRaceState(data) {
+      return hasOnlyAllowedFields([
+          'event',
+          'categories',
+          'pilots',
+          'brackets',
+          'freeRuns',
+          'updatedAt',
+          'writeNonce'
+        ]) &&
+        hasRequiredFields([
+          'event',
+          'categories',
+          'pilots',
+          'brackets',
+          'freeRuns',
+          'updatedAt',
+          'writeNonce'
+        ]) &&
+        isValidEvent(data.event) &&
+        isValidList(data.categories, 50) &&
+        isValidList(data.pilots, 500) &&
+        data.brackets is map && data.brackets.size() <= 50 &&
+        isValidList(data.freeRuns, 500) &&
+        isValidDateString(data.updatedAt) &&
+        isValidWriteNonce(data.writeNonce);
+    }
+
+    function isAuthorizedStateWrite() {
+      let authDoc = getAfter(/databases/$(database)/documents/admin_auth/session);
+      return authDoc != null &&
+        authDoc.data.password == adminPassword() &&
+        authDoc.data.nonce == request.resource.data.writeNonce;
+    }
+
+    function isFreshWriteNonce() {
+      return !('writeNonce' in resource.data) ||
+        request.resource.data.writeNonce != resource.data.writeNonce;
+    }
+
+    // ========================================================================
+    // Rules
+    // ========================================================================
+
+    // Write-only admin session verification document
+    match /admin_auth/session {
+      allow read: if false;
+      allow create: if isValidAdminAuth(request.resource.data);
+      allow update: if isValidAdminAuth(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Public live drag-racing board (explicitly public read; strictly validated admin write)
+    match /picadas/live {
+      allow read: if true;
+      allow create: if isAuthorizedStateWrite() && isValidRaceState(request.resource.data);
+      allow update: if isAuthorizedStateWrite() && isFreshWriteNonce() && isValidRaceState(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

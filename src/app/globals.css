@@ -4,9 +4,6 @@
   color-scheme: light;
   --background: #f5f7fa;
   --foreground: #0f172a;
-  --brand-red: #dc2626;
-  --brand-red-dark: #b91c1c;
-  --brand-amber: #d97706;
 }
 
 @theme inline {
@@ -35,21 +32,6 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* Subtle checkered pattern for motorsport header accents */
-.checkered-strip {
-  background-image:
-    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
-  background-size: 12px 12px;
-  background-position:
-    0 0,
-    0 6px,
-    6px -6px,
-    -6px 0;
 }
 
 /* Custom light scrollbars for bracket container */

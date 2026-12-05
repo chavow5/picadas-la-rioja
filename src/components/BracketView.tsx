@@ -16,8 +16,7 @@ import {
 import type { Bracket, Category, Match, Pilot } from "@/types/racing";
 import {
   evaluateMatchTimes,
-  getBracketPodium,
-  parseRaceTime,
+  getBracketStandings,
   sanitizeRaceTimeInput,
 } from "@/lib/bracket-engine";
 import { PilotNumberBadge } from "@/components/PilotNumberBadge";
@@ -58,8 +57,8 @@ interface BracketViewProps {
       dnf1: boolean;
       dnf2: boolean;
     }
-  ) => Promise<void>;
-  onClearResult?: (matchId: string) => Promise<void>;
+  ) => Promise<boolean>;
+  onClearResult?: (matchId: string) => Promise<boolean>;
   onToggleLive?: (match: Match) => Promise<void>;
   onAutoLive?: (match: Match) => Promise<void>;
   onSwapSlots?: (slotA: SlotRef, slotB: SlotRef) => Promise<void>;
@@ -80,21 +79,26 @@ export function BracketView({
   onSwapSlots,
 }: BracketViewProps) {
   const [selectedSwapSlot, setSelectedSwapSlot] = useState<SlotRef | null>(null);
+  const [prevSwapMode, setPrevSwapMode] = useState(swapMode);
+  if (prevSwapMode !== swapMode) {
+    setPrevSwapMode(swapMode);
+    if (!swapMode) setSelectedSwapSlot(null);
+  }
   const [drafts, setDrafts] = useState<Record<string, MatchDraft>>({});
   const [editingFinishedIds, setEditingFinishedIds] = useState<
     Record<string, boolean>
   >({});
   const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
   const autoLiveInFlightRef = useRef<string | null>(null);
-  const [mobileSelection, setMobileSelection] = useState<{
-    bracketId: string;
-    tab: number | "podium";
-  } | null>(null);
+  const [mobileSelection, setMobileSelection] = useState<
+    number | "podium" | null
+  >(null);
   const [mobileTreeMode, setMobileTreeMode] = useState(false);
 
-  const { championId, runnerUpId } = getBracketPodium(bracket);
-  const champion = championId ? pilotsById[championId] : null;
-  const runnerUp = runnerUpId ? pilotsById[runnerUpId] : null;
+  const standings = getBracketStandings(bracket);
+  const champion = standings.places[0]
+    ? pilotsById[standings.places[0].pilotId] ?? null
+    : null;
 
   const hasTimeLimit =
     typeof category.minTime === "number" && category.minTime > 0;
@@ -129,16 +133,14 @@ export function BracketView({
     );
     if (liveIdx >= 0) return liveIdx;
     const openIdx = bracket.rounds.findIndex((r) =>
-      r.matches.some((m) => !m.isBye && !m.winnerId)
+      r.matches.some((m) => !m.isBye && m.status !== "finished")
     );
     if (openIdx >= 0) return openIdx;
     return Math.max(0, bracket.rounds.length - 1);
   })();
 
   const activeMobileTab: number | "podium" =
-    mobileSelection && mobileSelection.bracketId === bracket.categoryId
-      ? mobileSelection.tab
-      : defaultMobileTab;
+    mobileSelection ?? defaultMobileTab;
 
   function getDraft(match: Match): MatchDraft {
     if (drafts[match.id]) return drafts[match.id];
@@ -185,7 +187,8 @@ export function BracketView({
     const draft = getDraft(match);
     setBusyMatchId(match.id);
     try {
-      await onRecordResult(match.id, draft);
+      const ok = await onRecordResult(match.id, draft);
+      if (!ok) return;
       setEditingFinishedIds((prev) => ({ ...prev, [match.id]: false }));
       setDrafts((prev) => {
         const next = { ...prev };
@@ -201,7 +204,8 @@ export function BracketView({
     if (!onClearResult) return;
     setBusyMatchId(match.id);
     try {
-      await onClearResult(match.id);
+      const ok = await onClearResult(match.id);
+      if (!ok) return;
       setEditingFinishedIds((prev) => ({ ...prev, [match.id]: false }));
       setDrafts((prev) => {
         const next = { ...prev };
@@ -228,7 +232,7 @@ export function BracketView({
       mode !== "admin" ||
       !onAutoLive ||
       match.status === "live" ||
-      match.winnerId ||
+      match.status === "finished" ||
       autoLiveInFlightRef.current === match.id
     ) {
       return;
@@ -298,10 +302,7 @@ export function BracketView({
                 type="button"
                 onClick={() => {
                   setMobileTreeMode(false);
-                  setMobileSelection({
-                    bracketId: bracket.categoryId,
-                    tab: rIdx,
-                  });
+                  setMobileSelection(rIdx);
                 }}
                 className={`inline-flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                   selected
@@ -322,10 +323,7 @@ export function BracketView({
             type="button"
             onClick={() => {
               setMobileTreeMode(false);
-              setMobileSelection({
-                bracketId: bracket.categoryId,
-                tab: "podium",
-              });
+              setMobileSelection("podium");
             }}
             className={`inline-flex items-center gap-1 shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
               !mobileTreeMode && activeMobileTab === "podium"
@@ -408,6 +406,13 @@ export function BracketView({
                       : null;
 
                     const isLive = match.status === "live";
+                    const isFinished = match.status === "finished";
+                    const isDoubleBreakoutFinal =
+                      isFinal &&
+                      isFinished &&
+                      !match.winnerId &&
+                      Boolean(match.breakout1) &&
+                      Boolean(match.breakout2);
                     const bothReady =
                       !match.isBye && Boolean(pilot1) && Boolean(pilot2);
                     const isBusy = busyMatchId === match.id;
@@ -416,7 +421,7 @@ export function BracketView({
                       mode === "admin" &&
                       !swapMode &&
                       bothReady &&
-                      (!match.winnerId || Boolean(editingFinishedIds[match.id]));
+                      (!isFinished || Boolean(editingFinishedIds[match.id]));
 
                     const draft = getDraft(match);
                     const previewEval = showTimeEditor
@@ -432,17 +437,13 @@ export function BracketView({
                           dnf1: draft.dnf1,
                           dnf2: draft.dnf2,
                           minTime: category.minTime,
+                          isFinal,
                         })
                       : null;
 
                     const canSubmitDraft =
                       Boolean(previewEval?.winnerId) ||
-                      (!draft.dns1 &&
-                        !draft.dnf1 &&
-                        !draft.dns2 &&
-                        !draft.dnf2 &&
-                        parseRaceTime(draft.time1) !== null &&
-                        parseRaceTime(draft.time2) !== null);
+                      Boolean(isFinal && previewEval?.reason === "double_breakout");
 
                     const isSlot1Selected =
                       swapMode &&
@@ -494,27 +495,26 @@ export function BracketView({
                         status: "foul" | "dns" | "dnf"
                       ) => {
                         ensureMatchLive(match);
-                        if (lane === 1) {
-                          const nextFoul = status === "foul" ? !draft.foul1 : false;
-                          const nextDns = status === "dns" ? !draft.dns1 : false;
-                          const nextDnf = status === "dnf" ? !draft.dnf1 : false;
-                          updateDraft(match, {
-                            foul1: nextFoul,
-                            dns1: nextDns,
-                            dnf1: nextDnf,
-                            ...(nextDns || nextDnf ? { time1: "" } : {}),
-                          });
-                        } else {
-                          const nextFoul = status === "foul" ? !draft.foul2 : false;
-                          const nextDns = status === "dns" ? !draft.dns2 : false;
-                          const nextDnf = status === "dnf" ? !draft.dnf2 : false;
-                          updateDraft(match, {
-                            foul2: nextFoul,
-                            dns2: nextDns,
-                            dnf2: nextDnf,
-                            ...(nextDns || nextDnf ? { time2: "" } : {}),
-                          });
-                        }
+                        const nextFoul = status === "foul" ? !laneDraftFoul : false;
+                        const nextDns = status === "dns" ? !laneDraftDns : false;
+                        const nextDnf = status === "dnf" ? !laneDraftDnf : false;
+                        const clearTime = nextDns || nextDnf;
+                        updateDraft(
+                          match,
+                          lane === 1
+                            ? {
+                                foul1: nextFoul,
+                                dns1: nextDns,
+                                dnf1: nextDnf,
+                                ...(clearTime ? { time1: "" } : {}),
+                              }
+                            : {
+                                foul2: nextFoul,
+                                dns2: nextDns,
+                                dnf2: nextDnf,
+                                ...(clearTime ? { time2: "" } : {}),
+                              }
+                        );
                       };
 
                       return (
@@ -794,7 +794,11 @@ export function BracketView({
                               <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] text-slate-600">
                                 PASE LIBRE
                               </span>
-                            ) : match.winnerId ? (
+                            ) : isDoubleBreakoutFinal ? (
+                              <span className="rounded bg-orange-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                                AMBOS CAÍDOS
+                              </span>
+                            ) : isFinished ? (
                               <span
                                 className={`rounded px-1.5 py-0.5 text-[10px] ${
                                   isLive
@@ -829,11 +833,19 @@ export function BracketView({
                                     className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
                                       previewEval.reason === "tie"
                                         ? "bg-amber-50 text-amber-800 border border-amber-200"
-                                        : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                        : isFinal &&
+                                            previewEval.reason ===
+                                              "double_breakout"
+                                          ? "bg-orange-50 text-orange-900 border border-orange-200"
+                                          : "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                     }`}
                                   >
                                     {previewEval.reason === "tie" ? (
                                       "Empate exacto — ajustar tiempo para desempatar"
+                                    ) : isFinal &&
+                                      previewEval.reason ===
+                                        "double_breakout" ? (
+                                      "Ambos se cayeron de tiempo — quedan fuera del podio y suben los de la ronda anterior"
                                     ) : (
                                       <>
                                         Avanza:{" "}
@@ -880,7 +892,7 @@ export function BracketView({
                                 </button>
 
                                 <div className="flex items-center gap-1">
-                                  {match.winnerId && (
+                                  {isFinished && (
                                     <button
                                       type="button"
                                       onClick={() =>
@@ -962,20 +974,20 @@ export function BracketView({
             );
           })}
 
-          {/* Champion / Podium Column */}
+          {/* Champion / Top-4 Podium Column */}
           <div
             className={`${
               mobileTreeMode || activeMobileTab === "podium"
                 ? "flex"
                 : "hidden md:flex print:flex"
             } flex-col justify-center shrink-0 ${
-              mobileTreeMode ? "w-[240px]" : "w-full md:w-[240px]"
+              mobileTreeMode ? "w-[270px]" : "w-full md:w-[270px]"
             }`}
           >
             <div className="mb-4 flex items-center justify-between rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
               <span className="font-display font-bold uppercase tracking-wider text-sm text-amber-900 flex items-center gap-1.5">
                 <Trophy className="h-4 w-4 text-amber-600" />
-                Podio
+                Podio (1° al 4°)
               </span>
               <span className="text-xs font-semibold text-amber-700">
                 {category.name}
@@ -983,56 +995,147 @@ export function BracketView({
             </div>
 
             <div className="flex-1 flex flex-col justify-center">
-              {champion ? (
-                <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-amber-700 mb-3">
-                    <Trophy className="h-5 w-5 text-amber-500" />
-                    <span className="font-display text-sm font-extrabold uppercase tracking-wider">
-                      1° Puesto — Campeón
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <PilotNumberBadge
-                      number={champion.number}
-                      discipline={category.discipline}
-                      size="lg"
-                      winner
-                    />
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 truncate">
-                        {champion.name}
+              {standings.finished ? (
+                <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm space-y-3">
+                  {standings.places.length === 0 ? (
+                    <div className="text-center py-2 space-y-1">
+                      <AlertTriangle className="h-7 w-7 text-orange-500 mx-auto" />
+                      <p className="font-display text-sm font-extrabold uppercase text-orange-900">
+                        Podio desierto
                       </p>
-                      <p className="text-xs text-slate-600 truncate">
-                        {champion.vehicle}
-                      </p>
-                      <p className="text-[11px] text-slate-400 truncate">
-                        {champion.city}
+                      <p className="text-xs text-slate-500">
+                        Todos los finalistas se cayeron de tiempo sin pilotos
+                        válidos en rondas anteriores.
                       </p>
                     </div>
-                  </div>
+                  ) : (
+                    standings.places.map((place) => {
+                      const pilot = pilotsById[place.pilotId];
+                      if (!pilot) return null;
+                      const isFirst = place.position === 1;
+                      const title =
+                        place.position === 1
+                          ? "1° Puesto — Campeón"
+                          : place.position === 2
+                            ? "2° Puesto — Subcampeón"
+                            : `${place.position}° Puesto`;
 
-                  {runnerUp && (
-                    <div className="mt-4 pt-3 border-t border-amber-200/70">
-                      <div className="flex items-center gap-1.5 text-slate-500 mb-2">
-                        <Award className="h-4 w-4 text-slate-400" />
-                        <span className="font-display text-xs font-bold uppercase tracking-wider">
-                          2° Puesto — Subcampeón
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <PilotNumberBadge
-                          number={runnerUp.number}
-                          discipline={category.discipline}
-                          size="sm"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-800 truncate">
-                            {runnerUp.name}
-                          </p>
-                          <p className="text-xs text-slate-500 truncate">
-                            {runnerUp.vehicle}
-                          </p>
+                      return (
+                        <div
+                          key={place.position}
+                          className={
+                            isFirst
+                              ? ""
+                              : "pt-3 border-t border-amber-200/70"
+                          }
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div
+                              className={`flex items-center gap-1.5 ${
+                                isFirst
+                                  ? "text-amber-700"
+                                  : place.position === 2
+                                    ? "text-slate-600"
+                                    : place.position === 3
+                                      ? "text-amber-800"
+                                      : "text-slate-500"
+                              }`}
+                            >
+                              {isFirst ? (
+                                <Trophy className="h-4 w-4 text-amber-500 shrink-0" />
+                              ) : place.position === 2 ? (
+                                <Award className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              ) : (
+                                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 text-[10px] font-extrabold text-slate-700 shrink-0">
+                                  {place.position}
+                                </span>
+                              )}
+                              <span
+                                className={`font-display font-extrabold uppercase tracking-wider ${
+                                  isFirst ? "text-sm" : "text-xs"
+                                }`}
+                              >
+                                {title}
+                              </span>
+                            </div>
+
+                            {place.time && (
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 shrink-0">
+                                {place.time}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2.5">
+                            <PilotNumberBadge
+                              number={pilot.number}
+                              discipline={category.discipline}
+                              size={isFirst ? "lg" : "sm"}
+                              winner={isFirst}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className={`truncate ${
+                                  isFirst
+                                    ? "font-bold text-slate-900"
+                                    : "text-sm font-semibold text-slate-800"
+                                }`}
+                              >
+                                {pilot.name}
+                              </p>
+                              <p className="text-xs text-slate-500 truncate">
+                                {pilot.vehicle}
+                              </p>
+                              {isFirst && (
+                                <p className="text-[11px] text-slate-400 truncate">
+                                  {pilot.city}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {place.promotedByBreakout ? (
+                            <p className="mt-1.5 inline-flex items-center gap-1 rounded bg-orange-50 border border-orange-200 px-1.5 py-0.5 text-[10px] font-bold text-orange-800">
+                              <AlertTriangle className="h-2.5 w-2.5 shrink-0" />
+                              Subió por caída de tiempo ({place.roundName})
+                            </p>
+                          ) : (
+                            place.position >= 3 && (
+                              <p className="mt-1 text-[10px] font-medium text-slate-400">
+                                Desde {place.roundName}
+                              </p>
+                            )
+                          )}
                         </div>
+                      );
+                    })
+                  )}
+
+                  {standings.disqualified.length > 0 && (
+                    <div className="pt-3 border-t border-orange-200/80 space-y-1">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-orange-800 flex items-center gap-1">
+                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                        Caídos de tiempo (sin puesto)
+                      </p>
+                      <div className="space-y-1">
+                        {standings.disqualified.map((d) => {
+                          const p = pilotsById[d.pilotId];
+                          if (!p) return null;
+                          return (
+                            <div
+                              key={d.pilotId}
+                              className="flex items-center justify-between gap-2 rounded-md bg-orange-50/80 px-2 py-1 text-[11px] text-orange-950"
+                            >
+                              <span className="truncate font-semibold">
+                                #{p.number} {p.name}
+                              </span>
+                              <span className="font-mono text-[10px] text-orange-700 shrink-0">
+                                {d.time ? `${d.time} · ` : ""}
+                                {d.roundName}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1041,11 +1144,10 @@ export function BracketView({
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-center">
                   <Trophy className="h-8 w-8 text-slate-300 mx-auto mb-2" />
                   <p className="font-display font-bold uppercase text-sm text-slate-500">
-                    Campeón a definir
+                    Podio 1° al 4° a definir
                   </p>
                   <p className="text-xs text-slate-400 mt-1">
-                    Se completará automáticamente al definir la Gran Final por
-                    tiempo.
+                    Se completará automáticamente al finalizar la Gran Final.
                   </p>
                 </div>
               )}

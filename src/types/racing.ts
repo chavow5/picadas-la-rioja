@@ -71,10 +71,32 @@ export interface Bracket {
   updatedAt: string;
 }
 
+export interface FreeRunLane {
+  pilotId?: string | null;
+  number: string;
+  name: string;
+  vehicle: string;
+  categoryName?: string;
+  time?: string;
+  foul?: boolean;
+  dnf?: boolean;
+}
+
+export interface FreeRun {
+  id: string;
+  discipline: Discipline;
+  lane1: FreeRunLane;
+  lane2?: FreeRunLane | null;
+  winnerLane?: 1 | 2 | null;
+  createdAt: string;
+}
+
 export interface AppState {
   event: EventInfo;
   categories: Category[];
   pilots: Pilot[];
   brackets: Record<string, Bracket>;
+  freeRuns?: FreeRun[];
   updatedAt: string;
+  hasAdminPin?: boolean;
 }

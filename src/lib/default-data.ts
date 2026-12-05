@@ -20,12 +20,18 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "autos-libre", name: "Libre", discipline: "autos", order: 7, active: true, minTime: null },
 ];
 
+function getTodayLaRioja(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/La_Rioja",
+  }).format(new Date());
+}
+
 export function createCleanState(): AppState {
   const now = new Date().toISOString();
   return {
     event: {
       name: "Fecha #1 — Picadas La Rioja",
-      date: new Date().toISOString().slice(0, 10),
+      date: getTodayLaRioja(),
       location: "Picódromo La Rioja",
       status: "inscripciones",
       announcement: "",
@@ -35,6 +41,7 @@ export function createCleanState(): AppState {
     categories: structuredClone(DEFAULT_CATEGORIES),
     pilots: [],
     brackets: {},
+    freeRuns: [],
     updatedAt: now,
   };
 }
@@ -300,7 +307,7 @@ export function createDemoState(): AppState {
   return {
     event: {
       name: "Fecha #1 — Campeonato Picadas La Rioja",
-      date: new Date().toISOString().slice(0, 10),
+      date: getTodayLaRioja(),
       location: "Picódromo La Rioja — Recta Principal",
       status: "en_vivo",
       announcement: "",
@@ -310,6 +317,7 @@ export function createDemoState(): AppState {
     categories: structuredClone(DEFAULT_CATEGORIES),
     pilots: demoPilots,
     brackets: {},
+    freeRuns: [],
     updatedAt: now,
   };
 }

@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local runtime data
 /data/picadas-store.json
+
+# firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
